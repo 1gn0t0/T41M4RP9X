@@ -13296,10 +13296,39 @@
 
   // sw-src.js
   var GH_RAW = "https://raw.githubusercontent.com/1gn0t0/4553T5/gh-pages/assets";
+  var VOICE_CDN = "https://dntgnyxcho2sk.cloudfront.net/asset_bundles/DirectDownloadBundles";
+  async function resolveVoice(name) {
+    if (!/^[A-Za-z0-9_.\-]+$/.test(name)) return null;
+    const folder = name.replace(/_\d{4}(?:_\d{2})?(?:_r18|_u17|_r18b|_r18_)?$/, "") || name;
+    const sub = name.includes("_r18") ? "Voice_r18" : "Voice";
+    const urls = [];
+    for (const [f2, fn] of [[folder, name], [folder.toLowerCase(), name.toLowerCase()]]) {
+      const u = VOICE_CDN + "/Adv/" + sub + "/" + f2 + "/" + fn + ".ogg";
+      if (!urls.includes(u)) urls.push(u);
+    }
+    for (const url of urls) {
+      try {
+        const r = await fetch(url, { cache: "force-cache" });
+        if (!r.ok) continue;
+        const buf = await r.arrayBuffer();
+        if (buf.byteLength < 64) continue;
+        const head = new Uint8Array(buf, 0, 4);
+        if (head[0] !== 79 || head[1] !== 103 || head[2] !== 103 || head[3] !== 83) continue;
+        return new Response(buf, {
+          status: 200,
+          headers: { "Content-Type": "audio/ogg", "Cache-Control": "public, max-age=86400" }
+        });
+      } catch (e) {
+      }
+    }
+    return null;
+  }
   var SCOPE = self.registration ? self.registration.scope : "/";
   var BUNDLE_PREFIX = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__bundle__/([^/]+)/(.+)$");
   var SCENE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scene__/([^/?]+)(\\?.*)?$");
   var SCENES_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scenes__$");
+  var PRELOAD_STREAM_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__preload__/([^/?]+)");
+  var MASK_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__mask__/([^/]+)/([^/?]+)");
   var SCRIPT_BUNDLES = [
     { name: "adv_assets_all.bundle", folder: "Basic", group: "basic", r18: false },
     { name: "r18_adv_assets_adv_scenario_r18.bundle", folder: "R18", group: "r18", r18: true }
@@ -13483,6 +13512,10 @@
     return ready;
   }
   async function resolve(kind, name) {
+    if (kind === "voice") {
+      const v = await resolveVoice(name);
+      return v || new Response("", { status: 404 });
+    }
     await ensureIndex();
     const list = candidates(name, kind);
     let last = null;
@@ -13535,8 +13568,119 @@
     }
     return new Response("", { status: 404 });
   }
+  var PRELOAD_TAGS = [
+    [/^<BG>\s*([^,\s]+)/i, "bg"],
+    [/^<EV>\s*([^,\s]+)/i, "ev"],
+    [/^<ACTOR>[^,]*,\s*([^,\s]+)/i, "actor"],
+    [/^<SPINE>\s*([^,\s]+)\s*,\s*IN/i, "spine"],
+    [/^<BGM_PLAY>\s*([^,\s]+)/i, "bgm"],
+    [/^<(?:BG_)?VOICE_PLAY>\s*([^,\s]+)/i, "voice"],
+    [/^<SE_PLAY>\s*([^,\s]+)/i, "se"]
+  ];
+  async function preloadStream(code) {
+    const enc = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(ctrl) {
+        const emit = (obj) => ctrl.enqueue(enc.encode("data: " + JSON.stringify(obj) + "\n"));
+        try {
+          await ensureScriptIndex();
+          const meta = scriptIndex.get(code);
+          const found = new Map(PRELOAD_TAGS.map(([, k]) => [k, /* @__PURE__ */ new Set()]));
+          if (!meta) throw new Error("escena no encontrada");
+          const info = SCRIPT_BUNDLES.find((b) => b.group === meta.group);
+          const { byName } = await getScriptEnv(info);
+          const script = pickScript(byName.get(code));
+          if (!script) throw new Error("guion no encontrado");
+          const text = String(script.data?.text || "");
+          const transitions = /* @__PURE__ */ new Set();
+          for (const line2 of text.split(/\r?\n/)) {
+            const s = line2.trim();
+            const mt = /^<TRANSITION>\s*([^,\s]+)\s*,\s*(IN|OUT)/i.exec(s);
+            if (mt) transitions.add(mt[1] + "_" + mt[2].toUpperCase());
+            for (const [rx, kind] of PRELOAD_TAGS) {
+              const m = rx.exec(s);
+              if (m) {
+                found.get(kind).add(m[1].trim());
+                break;
+              }
+            }
+          }
+          let total = 0;
+          for (const [, set] of found) total += Math.min(set.size, 60);
+          total += transitions.size;
+          if (!total) total = 1;
+          let done = 0;
+          for (const [kind, set] of found) {
+            if (kind === "voice") continue;
+            for (const name of [...set].slice(0, 60)) {
+              emit({
+                event: "asset",
+                pct: Math.round(100 * done / total),
+                label: kind + ": " + name,
+                name,
+                urls: ["/api/blob?" + new URLSearchParams({ kind, name })]
+              });
+              done++;
+            }
+          }
+          for (const name of [...found.get("voice")].slice(0, 500)) {
+            emit({
+              event: "asset",
+              pct: Math.round(100 * done / total),
+              label: "voz: " + name,
+              name,
+              urls: ["/api/blob?" + new URLSearchParams({ kind: "voice", name })]
+            });
+            done++;
+          }
+          for (const tcode of transitions) {
+            const [c, d] = tcode.split(/_(?=[^_]*$)/);
+            emit({
+              event: "asset",
+              pct: Math.round(100 * done / total),
+              label: "transicion: " + tcode,
+              name: tcode,
+              urls: ["/api/transitionmask?" + new URLSearchParams({ code: c || tcode, dir: d || "IN" })]
+            });
+            done++;
+          }
+          emit({
+            event: "done",
+            pct: 100,
+            total: done,
+            result: { available: true, code, urls: [], missing: {}, static: false }
+          });
+          ctrl.close();
+        } catch (err) {
+          emit({ event: "error", error: String(err?.message || err) });
+          ctrl.close();
+        }
+      }
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache"
+      }
+    });
+  }
   self.addEventListener("fetch", (e) => {
     const url = e.request.url;
+    const pm = url.match(PRELOAD_STREAM_RE);
+    if (pm) {
+      e.respondWith(preloadStream(decodeURIComponent(pm[1])));
+      return;
+    }
+    const mk = url.match(MASK_RE);
+    if (mk) {
+      const px = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+      e.respondWith(new Response(px, {
+        status: 200,
+        headers: { "Content-Type": "image/png" }
+      }));
+      return;
+    }
     const sm = url.match(SCENE_RE);
     if (sm) {
       const code = decodeURIComponent(sm[1]);

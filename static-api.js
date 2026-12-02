@@ -19,7 +19,12 @@
       var key = path + (p.search || '');
       if (M[key]) return M[key];
       if (path === '/api/release') return null;
-      if (path === '/api/preload_stream') return '__EMPTY_STREAM__';
+      if (path === '/api/preload_stream') {
+        var code = p.searchParams.get('code') || '';
+        return navigator.serviceWorker && navigator.serviceWorker.controller
+          ? BASE + '__preload__/' + encodeURIComponent(code)
+          : '__EMPTY_STREAM__';
+      }
       // El orden Story ya viene generado: el "refresh" es un no-op.
       if (path.indexOf('/api/story-order') === 0) {
         return BASE + 'data/story_order.json';
@@ -39,6 +44,10 @@
         var kind = p.searchParams.get('kind') || '', name = p.searchParams.get('name') || '';
         return BASE + '__bundle__/' + encodeURIComponent(kind) + '/' +
                encodeURIComponent(name);
+      }
+      if (path === '/api/transitionmask') {
+        return BASE + '__mask__/' + encodeURIComponent(p.searchParams.get('code') || '') +
+               '/' + encodeURIComponent(p.searchParams.get('dir') || 'IN');
       }
       if (path === '/api/scene') {
         var code = p.searchParams.get('code') || '';
@@ -114,6 +123,19 @@
     if (opts.cache == null) opts = Object.assign({}, opts, {cache: 'no-store'});
     return origFetch(m, opts);
   };
+  // La precarga asigna URLs /api/blob directamente a Image.src y
+  // Audio.src (no pasan por fetch).  Mapear tambien esas asignaciones.
+  ['HTMLImageElement', 'HTMLMediaElement'].forEach(function (cls) {
+    var proto = window[cls] && window[cls].prototype;
+    if (!proto) return;
+    var desc = Object.getOwnPropertyDescriptor(proto, 'src');
+    if (!desc || !desc.set) return;
+    Object.defineProperty(proto, 'src', {
+      get: desc.get,
+      set: function (v) { return desc.set.call(this, mapped(v)); },
+      configurable: true
+    });
+  });
   window.__staticUrl = mapped;
   if (navigator.sendBeacon) navigator.sendBeacon = function () { return true; };
   // Resolutor de bundles en el navegador: solo se registra si el sitio
