@@ -4,7 +4,7 @@
   var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
-  window.__BUILD__ = {version: 'v13', stamp: 'c5100b4f6642', base: BASE,
+  window.__BUILD__ = {version: 'v13', stamp: '426632553c25', base: BASE,
                       browserAssets: true, urlMap: Object.keys(M).length};
   console.log('[RPGX v13] shim cargado',
     JSON.stringify(window.__BUILD__), 'href=' + location.href);
@@ -39,7 +39,9 @@
         return BASE + 'data/static/blob/' + kind + '_' + name + '.json';
       }
       if (path === '/api/actor') {
-        return '__ACTOR_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
+        return navigator.serviceWorker && navigator.serviceWorker.controller
+          ? BASE + '__actorman__/' + encodeURIComponent(p.searchParams.get('name') || '')
+          : '__ACTOR_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
       }
       if (path === '/api/evlayers') {
         return '__EV_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
@@ -158,7 +160,7 @@
     // El SW se cachea agresivamente: cada visita comprobamos si hay
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
-    var swStamp = 'c5100b4f6642';
+    var swStamp = '426632553c25';
     window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
     console.log('[RPGX v13] SW check', JSON.stringify({build: swStamp,
       swReady: window.__SW_READY__,

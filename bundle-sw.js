@@ -13870,6 +13870,7 @@
   var SCENES_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scenes__$");
   var PRELOAD_STREAM_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__preload__/([^/?]+)");
   var MASK_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__mask__/([^/]+)/([^/?]+)");
+  var ACTOR_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__actorman__/([^/?]+)");
   var SPINE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spine__/([^/]+)/(.+)$");
   var SPINE_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spineman__/([^/?]+)");
   var spineFiles = /* @__PURE__ */ new Map();
@@ -13957,7 +13958,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "c5100b4f6642";
+  var SW_STAMP = "426632553c25";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14176,12 +14177,13 @@
           for (const [kind, set] of found) {
             if (kind === "voice") continue;
             for (const name of [...set].slice(0, 60)) {
+              const u = kind === "spine" ? "/api/spine?" + new URLSearchParams({ name }) : "/api/blob?" + new URLSearchParams({ kind, name });
               emit({
                 event: "asset",
                 pct: Math.round(100 * done / total),
                 label: kind + ": " + name,
                 name,
-                urls: ["/api/blob?" + new URLSearchParams({ kind, name })]
+                urls: [u]
               });
               done++;
             }
@@ -14211,7 +14213,19 @@
             event: "done",
             pct: 100,
             total: done,
-            result: { available: true, code, urls: [], missing: {}, static: false }
+            result: {
+              available: true,
+              code,
+              urls: [],
+              byType: Object.fromEntries([...found].map(([k, v]) => [k, v.size])),
+              voice: found.get("voice").size,
+              voiceOk: found.get("voice").size,
+              spine: [...found.get("spine")],
+              newFiles: 0,
+              total: done,
+              missing: {},
+              static: false
+            }
           });
           ctrl.close();
         } catch (err2) {
@@ -14326,8 +14340,152 @@
     }
     return empty;
   }
+  var evenPx = (n) => n % 2 ? n + 1 : n;
+  function pptrId(ref) {
+    if (!ref) return null;
+    const raw = ref.m_PathID != null ? ref.m_PathID : ref.pathId;
+    if (raw == null) return null;
+    const s = String(raw);
+    return s === "0" ? null : s;
+  }
+  async function resolveActor(imageName) {
+    const empty = { available: false, image: imageName, pages: [], variants: {} };
+    const stem = String(imageName).replace(/_r18$/i, "");
+    const probe = /[a-z]$/.test(stem) ? stem.replace(/[a-z]$/, "") : stem;
+    await ensureIndex();
+    const list = [];
+    for (const n of [probe, stem]) {
+      for (const b of candidates(n, "chr")) if (!list.includes(b)) list.push(b);
+    }
+    for (const bundle of list.slice(0, 8)) {
+      const entry = BY_NAME.get(bundle);
+      const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
+      let env;
+      try {
+        const r = await fetch(url, { cache: "force-cache" });
+        if (!r.ok) continue;
+        env = load(new Uint8Array(await r.arrayBuffer()));
+      } catch (err2) {
+        continue;
+      }
+      const gos = {}, trs = {}, sprByName = {};
+      for (const a of env.assets()) {
+        const id = String(a.pathId);
+        try {
+          if (a.typeName === "GameObject") gos[id] = a.data;
+          else if (a.typeName === "Transform") trs[id] = a.data;
+          else if (a.typeName === "Sprite") sprByName[a.name] = a.data;
+        } catch (err2) {
+        }
+      }
+      const tByGo = {};
+      for (const [tid, tr] of Object.entries(trs)) {
+        const g = pptrId(tr.gameObject);
+        if (g) tByGo[g] = tid;
+      }
+      const roots = Object.entries(tByGo).filter(([, tid]) => !pptrId(trs[tid].father)).map(([g]) => g);
+      if (!roots.length) continue;
+      let root = roots.find((g) => gos[g] && gos[g].name === probe);
+      if (!root) root = roots.find((g) => gos[g] && gos[g].name === stem);
+      if (!root) root = roots[0];
+      const rootTr = trs[tByGo[root]];
+      if (!rootTr) continue;
+      const variants = {};
+      const collect = (goid, ax, ay, bucket) => {
+        const tid = tByGo[goid];
+        const tr = tid ? trs[tid] : null;
+        if (tr && tr.localPosition) {
+          ax += Number(tr.localPosition.x || 0);
+          ay += Number(tr.localPosition.y || 0);
+        }
+        const nm = gos[goid] ? gos[goid].name : null;
+        const isLeaf = !tr || !(tr.children || []).length;
+        const sd = nm && isLeaf ? sprByName[nm] : null;
+        if (sd) {
+          const rc = sd.rect || { width: 0, height: 0 };
+          bucket.push({
+            sprite: nm,
+            x: Math.round(ax * 100) / 100,
+            y: Math.round(ay * 100) / 100,
+            w: evenPx(rc.width || 0),
+            h: evenPx(rc.height || 0),
+            spriteW: rc.width || 0,
+            spriteH: rc.height || 0,
+            widgetW: evenPx(rc.width || 0),
+            widgetH: evenPx(rc.height || 0),
+            bboxBottom: evenPx(rc.height || 0),
+            depth: 0,
+            url: SCOPE + "__bundle__/actor/" + encodeURIComponent(nm)
+          });
+        }
+        if (tr) {
+          for (const ch of tr.children || []) {
+            const ct = pptrId(ch);
+            if (!ct) continue;
+            collect(pptrId(trs[ct] ? trs[ct].gameObject : null), ax, ay, bucket);
+          }
+        }
+      };
+      for (const ch of rootTr.children || []) {
+        const ct = pptrId(ch);
+        if (!ct) continue;
+        const gid = pptrId(trs[ct] ? trs[ct].gameObject : null);
+        const vname = gos[gid] ? gos[gid].name : null;
+        if (!vname) continue;
+        const bucket = [];
+        collect(gid, 0, 0, bucket);
+        if (!bucket.length) continue;
+        bucket.sort((p, q) => q.h - p.h);
+        bucket.forEach((l, i2) => {
+          l.depth = i2;
+        });
+        variants[vname] = bucket;
+      }
+      if (!Object.keys(variants).length) continue;
+      const bases = [];
+      for (const layers of Object.values(variants)) {
+        if (layers.length) bases.push(layers[0]);
+      }
+      const base = bases.length ? bases.reduce((p, q) => q.h > p.h ? q : p) : null;
+      const maxW = Math.max(...bases.map((l) => l.w), 0);
+      const maxH = Math.max(...bases.map((l) => l.h), 0);
+      const multi = Math.min(1, maxW ? 1e3 / maxW : 1, maxH ? 900 / maxH : 1);
+      return {
+        available: true,
+        image: imageName,
+        prefab: probe,
+        bundle,
+        multi,
+        base,
+        variants
+      };
+    }
+    return empty;
+  }
   self.addEventListener("fetch", (e) => {
     const url = e.request.url;
+    const am = url.match(ACTOR_MANIFEST_RE);
+    if (am) {
+      e.respondWith((async () => {
+        try {
+          const m2 = await resolveActor(decodeURIComponent(am[1]));
+          return new Response(JSON.stringify(m2), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        } catch (err2) {
+          return new Response(JSON.stringify({
+            available: false,
+            variants: {},
+            pages: []
+          }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      })());
+      return;
+    }
     const smf = url.match(SPINE_MANIFEST_RE);
     if (smf) {
       e.respondWith((async () => {
