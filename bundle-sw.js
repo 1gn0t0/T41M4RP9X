@@ -13404,7 +13404,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "5ad0f566d05b";
+  var SW_STAMP = "43cc8e5c6556";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -13676,7 +13676,23 @@
     const url = e.request.url;
     const pm = url.match(PRELOAD_STREAM_RE);
     if (pm) {
-      e.respondWith(preloadStream(decodeURIComponent(pm[1])));
+      e.respondWith((async () => {
+        try {
+          return await preloadStream(decodeURIComponent(pm[1]));
+        } catch (err) {
+          const enc = new TextEncoder();
+          const body = "data: " + JSON.stringify({
+            event: "done",
+            pct: 100,
+            total: 0,
+            result: { available: false, code: "", urls: [], missing: {}, static: true }
+          }) + "\n\n";
+          return new Response(enc.encode(body), {
+            status: 200,
+            headers: { "Content-Type": "text/event-stream" }
+          });
+        }
+      })());
       return;
     }
     const mk = url.match(MASK_RE);
