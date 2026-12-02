@@ -13870,6 +13870,9 @@
   var SCENES_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scenes__$");
   var PRELOAD_STREAM_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__preload__/([^/?]+)");
   var MASK_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__mask__/([^/]+)/([^/?]+)");
+  var SPINE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spine__/([^/]+)/(.+)$");
+  var SPINE_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spineman__/([^/?]+)");
+  var spineFiles = /* @__PURE__ */ new Map();
   var SCRIPT_BUNDLES = [
     { name: "adv_assets_all.bundle", folder: "Basic", group: "basic", r18: false },
     { name: "r18_adv_assets_adv_scenario_r18.bundle", folder: "R18", group: "r18", r18: true }
@@ -13899,15 +13902,25 @@
     if (!list || !list.length) return null;
     return list.find((a) => isScriptText(a.data?.text)) || list[0];
   }
+  var scriptIndexed = /* @__PURE__ */ new Set();
   async function ensureScriptIndex() {
-    if (scriptIndex.size) return;
     for (const info of SCRIPT_BUNDLES) {
-      const { byName } = await getScriptEnv(info);
-      for (const name of byName.keys()) {
-        if (pickScript(byName.get(name))) {
+      if (scriptIndexed.has(info.name)) continue;
+      let env = null;
+      for (let attempt = 0; attempt < 3 && !env; attempt++) {
+        try {
+          env = await getScriptEnv(info);
+        } catch (e) {
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+        }
+      }
+      if (!env) continue;
+      for (const name of env.byName.keys()) {
+        if (pickScript(env.byName.get(name))) {
           scriptIndex.set(name, { group: info.group, r18: info.r18 });
         }
       }
+      scriptIndexed.add(info.name);
     }
   }
   function scenePayload(code, meta, script) {
@@ -13944,7 +13957,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "e2a818e1cfd6";
+  var SW_STAMP = "c5100b4f6642";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14215,8 +14228,138 @@
       }
     });
   }
+  async function resolveSpine(name) {
+    const empty = { available: false, name, pages: [], skeletons: [], clips: [], animMap: {} };
+    await ensureIndex();
+    const list = candidates(name, "spine").slice(0, 6);
+    for (const bundle of list) {
+      const entry = BY_NAME.get(bundle);
+      const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
+      let env;
+      try {
+        const r = await fetch(url, { cache: "force-cache" });
+        if (!r.ok) continue;
+        env = load(new Uint8Array(await r.arrayBuffer()));
+      } catch (e) {
+        continue;
+      }
+      const texts = {}, texs = {}, clips = [];
+      for (const a of env.assets()) {
+        try {
+          if (a.typeName === "TextAsset") {
+            let raw = a.data?.bytes;
+            if (raw == null) raw = a.data?.text;
+            if (typeof raw === "string") raw = new TextEncoder().encode(raw);
+            if (raw && raw.length) texts[a.name] = new Uint8Array(raw.buffer || raw, raw.byteOffset || 0, raw.byteLength);
+          } else if (a.typeName === "Texture2D") {
+            texs[a.name] = a;
+          } else if (a.typeName === "AnimationClip") {
+            clips.push(a.name);
+          }
+        } catch (e) {
+        }
+      }
+      const atlases = {}, skels = {};
+      for (const [k, v] of Object.entries(texts)) {
+        if (/\.atlas$/i.test(k)) atlases[k] = v;
+        else if (/\.skel$/i.test(k)) skels[k] = v;
+      }
+      if (!Object.keys(atlases).length || !Object.keys(skels).length) continue;
+      const prefix = SCOPE + "__spine__/" + encodeURIComponent(name) + "/";
+      const atlasMap = {};
+      for (const [aname, abytes] of Object.entries(atlases)) {
+        const tag = aname.replace(/\.atlas$/i, "");
+        const pages = [];
+        const txt = new TextDecoder("utf-8", { fatal: false }).decode(abytes);
+        for (const m of txt.matchAll(/^\s*(\S+\.png)\s*$/gm)) {
+          const page = m[1], stem = page.replace(/\.png$/i, "");
+          const tex = texs[stem] || texs[stem + "_mosaic"];
+          if (!tex) continue;
+          try {
+            await ensureTexture2();
+            const { rgba, width, height } = await decodeImage(tex);
+            const png = encodePng({ data: rgba, width, height });
+            const fname = tag + "_" + page;
+            const fkey = name + "/" + fname;
+            spineFiles.set(fkey, new Uint8Array(png.buffer || png, png.byteOffset || 0, png.byteLength));
+            pages.push({ name: fname, url: prefix + encodeURIComponent(fname), atlasName: page });
+          } catch (e) {
+          }
+        }
+        const akey = name + "/" + tag + ".atlas.txt";
+        spineFiles.set(akey, abytes);
+        atlasMap[tag.toLowerCase()] = { url: prefix + encodeURIComponent(tag + ".atlas.txt"), pages };
+      }
+      if (!Object.values(atlasMap).some((a) => a.pages.length)) continue;
+      const skeletons = [];
+      for (const [skname, data] of Object.entries(skels)) {
+        const stem = skname.replace(/\.skel$/i, "").toLowerCase();
+        const a = atlasMap[stem] || Object.values(atlasMap)[0];
+        spineFiles.set(name + "/" + skname, data);
+        skeletons.push({
+          name: skname,
+          url: prefix + encodeURIComponent(skname),
+          atlas: a.url,
+          pages: a.pages
+        });
+      }
+      const animMap = {};
+      for (const clip of clips) {
+        const hit = skeletons.find((s) => {
+          const d = new TextDecoder("utf-8", { fatal: false }).decode(spineFiles.get(name + "/" + s.name));
+          return d.toLowerCase().includes(clip.toLowerCase());
+        }) || skeletons.find((s) => new RegExp("_" + (clip.match(/(\d+)$/)?.[1] || "") + "\\.skel$", "i").test(s.name));
+        if (hit) animMap[clip] = hit.name;
+        else if (skeletons.length === 1) animMap[clip] = skeletons[0].name;
+      }
+      return {
+        name,
+        bundle,
+        prefab: name,
+        atlas: skeletons[0].atlas,
+        pages: skeletons[0].pages,
+        skeletons,
+        clips: [...new Set(clips)],
+        animMap,
+        available: true
+      };
+    }
+    return empty;
+  }
   self.addEventListener("fetch", (e) => {
     const url = e.request.url;
+    const smf = url.match(SPINE_MANIFEST_RE);
+    if (smf) {
+      e.respondWith((async () => {
+        try {
+          const m2 = await resolveSpine(decodeURIComponent(smf[1]));
+          return new Response(JSON.stringify(m2), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        } catch (err2) {
+          return new Response(JSON.stringify({
+            available: false,
+            name: "",
+            pages: [],
+            skeletons: [],
+            clips: [],
+            animMap: {}
+          }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      })());
+      return;
+    }
+    const sf = url.match(SPINE_RE);
+    if (sf) {
+      const fkey = decodeURIComponent(sf[1]) + "/" + decodeURIComponent(sf[2]);
+      const data = spineFiles.get(fkey);
+      e.respondWith(data ? new Response(data, { status: 200 }) : new Response("", { status: 404 }));
+      return;
+    }
     const pm = url.match(PRELOAD_STREAM_RE);
     if (pm) {
       e.respondWith((async () => {
