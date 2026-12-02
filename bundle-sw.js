@@ -13944,7 +13944,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "27f0d64bcc42";
+  var SW_STAMP = "e2a818e1cfd6";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -13994,6 +13994,9 @@
     return stem.replace(/^adv_[a-z]+_assets_/, "").replace(/\.(png|ogg|prefab|m4a)$/, "");
   }
   function candidates(name, kind) {
+    if (kind === "se" && INDEX.has("adv_assets_all.bundle")) {
+      return ["adv_assets_all.bundle"];
+    }
     let key = String(name || "").trim().toLowerCase();
     if (/\.(png|ogg|m4a|prefab|txt)$/.test(key)) key = key.replace(/\.[^.]+$/, "");
     const fams = FAMILIES2[kind] || [];
