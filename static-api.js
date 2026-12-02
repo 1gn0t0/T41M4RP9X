@@ -141,18 +141,31 @@
   // Resolutor de bundles en el navegador: solo se registra si el sitio
   // incluye el service worker (export con --browser-assets).
   if (window.__BROWSER_ASSETS__ && 'serviceWorker' in navigator) {
+    // El SW se cachea agresivamente: cada visita comprobamos si hay
+    // version nueva y, si la hay, recargamos una vez para usarla.  Sin
+    // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
+    var swStamp = '948ca5df1e26';
+    var swReload = function () {
+      if (sessionStorage.getItem('__swStamp') === swStamp) return false;
+      sessionStorage.setItem('__swStamp', swStamp);
+      var fired = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (fired) return; fired = true;
+        location.reload();
+      });
+      return true;
+    };
     navigator.serviceWorker.register(BASE + 'bundle-sw.js', {scope: BASE})
       .then(function (reg) {
-        // En la PRIMERA visita el SW aun no controla la pagina: recargar
-        // una sola vez para que las peticiones de assets pasen por el.
-        if (!navigator.serviceWorker.controller && !sessionStorage.getItem('__swReload')) {
-          sessionStorage.setItem('__swReload', '1');
-          var fired = false;
-          navigator.serviceWorker.addEventListener('controllerchange', function () {
-            if (fired) return; fired = true;
-            location.reload();
-          });
-          if (navigator.serviceWorker.controller) location.reload();
+        var first = !navigator.serviceWorker.controller;
+        var need = swReload();
+        if (first || need) {
+          // Forzar comprobacion remota; skipWaiting del SW hace que el
+          // nuevo tome control sin cerrar pestañas.
+          reg.update().catch(function () {});
+          setTimeout(function () {
+            if (!navigator.serviceWorker.controller || need) location.reload();
+          }, 1200);
         }
       })
       .catch(function () {});
