@@ -1,13 +1,13 @@
 /* Fuente real del APK: todos los UILabel del StoryPopup usan mTrueTypeFont=KOR. */
 @font-face {
   font-family: "RPGXJPN";
-  src: url("/rpgx/data/ui/RPGXJPN.otf") format("opentype");
+  src: url("/T41M4RP9X/data/ui/RPGXJPN.otf") format("opentype");
   font-display: swap;
 }
 
 @font-face {
   font-family: "RPGX";
-  src: url("/rpgx/data/ui/RPGXFont.ttf") format("truetype");
+  src: url("/T41M4RP9X/data/ui/RPGXFont.ttf") format("truetype");
   font-display: swap;
 }
 

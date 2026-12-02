@@ -1,7 +1,7 @@
 /* Generado por export_static.py: adapta el visor a un hosting sin servidor. */
 (function () {
-  var M = {"/api/status": "/rpgx/data/api/status.json", "/api/status?q=c001": "/rpgx/data/api/status.json", "/api/status?q=_r18": "/rpgx/data/api/status.json", "/api/ui": "/rpgx/data/api/ui.json", "/api/ui?q=c001": "/rpgx/data/api/ui.json", "/api/ui?q=_r18": "/rpgx/data/api/ui.json"};
-  var BASE = "/rpgx/";
+  var M = {"/api/status": "/T41M4RP9X/data/api/status.json", "/api/status?q=c001": "/T41M4RP9X/data/api/status.json", "/api/status?q=_r18": "/T41M4RP9X/data/api/status.json", "/api/ui": "/T41M4RP9X/data/api/ui.json", "/api/ui?q=c001": "/T41M4RP9X/data/api/ui.json", "/api/ui?q=_r18": "/T41M4RP9X/data/api/ui.json"};
+  var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
   var origFetch = window.fetch.bind(window);
@@ -42,10 +42,16 @@
       }
       if (path === '/api/scene') {
         var code = p.searchParams.get('code') || '';
-        return BASE + '__scene__/' + encodeURIComponent(code);
+        // Antes de que el SW tome control (primera visita) responder un
+        // guion vacio evita el HTML 404 y el error de JSON en pantalla.
+        return navigator.serviceWorker && navigator.serviceWorker.controller
+          ? BASE + '__scene__/' + encodeURIComponent(code)
+          : '__EMPTY_SCENE__';
       }
-      if (path === '/api/scenes') return BASE + '__scenes__';
-      if (path === '/data/scenes.json') return BASE + '__scenes__';
+      if (path === '/api/scenes' || path === '/data/scenes.json') {
+        return navigator.serviceWorker && navigator.serviceWorker.controller
+          ? BASE + '__scenes__' : '__EMPTY_SCENES__';
+      }
     } catch (e) {}
     // En GitHub Pages project site todo cuelga de /<repo>/.
     if (BASE && s.charAt(0) === '/' && s.indexOf(BASE) !== 0) return BASE + s.slice(1);
@@ -55,6 +61,17 @@
     var m = mapped(u);
     if (m === null) return Promise.resolve(new Response('{"removed":0}', {
       status: 200, headers: {'Content-Type': 'application/json'}}));
+    // Primera visita: el SW todavia no controla la pagina.  Devolver
+    // datos vacios para no mostrar un error de JSON antes de la recarga.
+    if (m === '__EMPTY_SCENES__') {
+      return Promise.resolve(new Response('{}', {
+        status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
+    if (m === '__EMPTY_SCENE__') {
+      return Promise.resolve(new Response(JSON.stringify({
+        code: '', group: 'basic', r18: false, lines: [], pairs: []}),
+        {status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
     // Precarga vacia: los assets se resuelven bajo demanda en el SW.
     if (m === '__EMPTY_PRELOAD__') {
       return Promise.resolve(new Response(JSON.stringify({
