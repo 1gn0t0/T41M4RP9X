@@ -35,7 +35,7 @@
     copyBlock(distance, length) {
       if (!this.buffer)
         return;
-      for (let i = 0; i < length; i++) {
+      for (let i2 = 0; i2 < length; i2++) {
         let sourcePos = this.pos - distance - 1;
         if (sourcePos < 0) {
           sourcePos += this.windowSize;
@@ -117,7 +117,7 @@
     init() {
       this.code = 0;
       this.rrange = -1;
-      for (let i = 0; i < 5; ++i) {
+      for (let i2 = 0; i2 < 5; ++i2) {
         this.code = this.code << 8 | this.readFromStream();
       }
     }
@@ -151,7 +151,7 @@
      */
     decodeDirectBits(numTotalBits) {
       let result = 0;
-      for (let i = numTotalBits; i != 0; i -= 1) {
+      for (let i2 = numTotalBits; i2 != 0; i2 -= 1) {
         this.rrange >>>= 1;
         let t = this.code - this.rrange >>> 31;
         this.code -= this.rrange & t - 1;
@@ -463,8 +463,8 @@
     const array = [];
     array[len - 1] = void 0;
     if (value !== 0) {
-      for (let i = 0; i < len; i++) {
-        array[i] = value;
+      for (let i2 = 0; i2 < len; i2++) {
+        array[i2] = value;
       }
     }
     return array;
@@ -473,8 +473,8 @@
     return PROB_PRICES[((probability - bit ^ -bit) & 2047) >>> 2];
   }
   function initBitModels(probs) {
-    for (let i = probs.length - 1; i >= 0; --i) {
-      probs[i] = 1024;
+    for (let i2 = probs.length - 1; i2 >= 0; --i2) {
+      probs[i2] = 1024;
     }
   }
   function getLenToPosState(len) {
@@ -505,11 +505,11 @@
   }
   function createProbPrices() {
     const probPrices = [];
-    for (let i = 8; i >= 0; --i) {
-      let start = 1 << 9 - i - 1;
-      let end = 1 << 9 - i;
+    for (let i2 = 8; i2 >= 0; --i2) {
+      let start = 1 << 9 - i2 - 1;
+      let end = 1 << 9 - i2;
       for (let j = start; j < end; ++j) {
-        probPrices[j] = (i << 6) + (end - j << 6 >>> 9 - i - 1);
+        probPrices[j] = (i2 << 6) + (end - j << 6 >>> 9 - i2 - 1);
       }
     }
     return probPrices;
@@ -573,8 +573,8 @@
         posMask: 0,
         init: () => this.initLiteralDecoder()
       };
-      for (let i = 0; i < 4; i++) {
-        this.posSlotDecoders[i] = createBitTree(6);
+      for (let i2 = 0; i2 < 4; i2++) {
+        this.posSlotDecoders[i2] = createBitTree(6);
       }
       this.lenDecoder = this.createLenDecoder();
       this.repLenDecoder = this.createLenDecoder();
@@ -589,12 +589,12 @@
      */
     initDecompression(input, output) {
       const properties = [];
-      for (let i = 0; i < 5; ++i) {
+      for (let i2 = 0; i2 < 5; ++i2) {
         const r = input.readByte();
         if (r === -1) {
           throw new Error("truncated input");
         }
-        properties[i] = r << 24 >> 24;
+        properties[i2] = r << 24 >> 24;
       }
       if (!this.setDecoderProperties(properties)) {
         throw new Error("corrupted input");
@@ -602,12 +602,12 @@
       let outSize;
       {
         let value = 0n;
-        for (let i = 0; i < 8; i++) {
+        for (let i2 = 0; i2 < 8; i2++) {
           const r = input.readByte();
           if (r === -1) {
             throw new Error("truncated input");
           }
-          value += BigInt(r & 255) << BigInt(i * 8);
+          value += BigInt(r & 255) << BigInt(i2 * 8);
         }
         if (value === 0xffffffffffffffffn) {
           outSize = -1n;
@@ -675,9 +675,9 @@
       this.literalDecoder.posMask = (1 << lp) - 1;
       this.posStateMask = (1 << pb) - 1;
       let dictSize = 0;
-      for (let i = 0; i < 4; i++) {
-        const unsignedByte = properties[1 + i] & 255;
-        dictSize += unsignedByte << i * 8;
+      for (let i2 = 0; i2 < 4; i2++) {
+        const unsignedByte = properties[1 + i2] & 255;
+        dictSize += unsignedByte << i2 * 8;
       }
       this.dictSizeCheck = Math.max(dictSize, 1);
       if (dictSize > 0) {
@@ -686,8 +686,8 @@
       }
       const numStates = 1 << this.literalDecoder.numPrevBits + this.literalDecoder.numPosBits;
       this.literalDecoder.coders = [];
-      for (let i = 0; i < numStates; i++) {
-        this.literalDecoder.coders[i] = {
+      for (let i2 = 0; i2 < numStates; i2++) {
+        this.literalDecoder.coders[i2] = {
           decoders: initArray(LITERAL_DECODER_SIZE)
           // 0x300
         };
@@ -749,9 +749,9 @@
     }
     initLiteralDecoder() {
       let numStates = 1 << this.literalDecoder.numPrevBits + this.literalDecoder.numPosBits;
-      for (let i = 0; i < numStates; ++i) {
-        for (let j = 0; j < this.literalDecoder.coders[i].decoders.length; j++) {
-          this.literalDecoder.coders[i].decoders[j] = 1024;
+      for (let i2 = 0; i2 < numStates; ++i2) {
+        for (let j = 0; j < this.literalDecoder.coders[i2].decoders.length; j++) {
+          this.literalDecoder.coders[i2].decoders[j] = 1024;
         }
       }
     }
@@ -766,8 +766,8 @@
       initBitModels(this.repG2Decoders);
       initBitModels(this.posDecoders);
       this.initLiteralDecoder();
-      for (let i = 0; i < 4; ++i) {
-        initBitModels(this.posSlotDecoders[i].models);
+      for (let i2 = 0; i2 < 4; ++i2) {
+        initBitModels(this.posSlotDecoders[i2].models);
       }
       this.initLenDecoder(this.lenDecoder);
       this.initLenDecoder(this.repLenDecoder);
@@ -1095,20 +1095,20 @@
       const a1 = this.getBitPrice(this.choice[0], 1);
       const b0 = a1 + this.getBitPrice(this.choice[1], 0);
       const b1 = a1 + this.getBitPrice(this.choice[1], 1);
-      let i = 0;
+      let i2 = 0;
       const st = priceIndex + posState * 272;
-      for (i = 0; i < 8; ++i) {
-        if (i >= numSymbols)
+      for (i2 = 0; i2 < 8; ++i2) {
+        if (i2 >= numSymbols)
           return;
-        prices[st + i] = a0 + this.getBitTreePrice(this.lowCoder[posState], i);
+        prices[st + i2] = a0 + this.getBitTreePrice(this.lowCoder[posState], i2);
       }
-      for (; i < 16; ++i) {
-        if (i >= numSymbols)
+      for (; i2 < 16; ++i2) {
+        if (i2 >= numSymbols)
           return;
-        prices[st + i] = b0 + this.getBitTreePrice(this.midCoder[posState], i - 8);
+        prices[st + i2] = b0 + this.getBitTreePrice(this.midCoder[posState], i2 - 8);
       }
-      for (; i < numSymbols; ++i) {
-        prices[st + i] = b1 + this.getBitTreePrice(this.highCoder, i - 8 - 8);
+      for (; i2 < numSymbols; ++i2) {
+        prices[st + i2] = b1 + this.getBitTreePrice(this.highCoder, i2 - 8 - 8);
       }
     }
   };
@@ -1125,8 +1125,8 @@
     decodeNormal(rd) {
       let symbol = 1;
       while (symbol < 256) {
-        const i = rd.decodeBit(this.coders, symbol);
-        symbol = symbol << 1 | i;
+        const i2 = rd.decodeBit(this.coders, symbol);
+        symbol = symbol << 1 | i2;
       }
       return symbol & 255;
     }
@@ -1143,8 +1143,8 @@
         symbol = symbol << 1 | bit;
         if (matchBit !== bit) {
           while (symbol < 256) {
-            const i = rd.decodeBit(this.coders, symbol);
-            symbol = symbol << 1 | i;
+            const i2 = rd.decodeBit(this.coders, symbol);
+            symbol = symbol << 1 | i2;
           }
           break;
         }
@@ -1156,8 +1156,8 @@
      */
     encode(re, symbol) {
       let context = 1;
-      for (let i = 7; i >= 0; i--) {
-        const bit = symbol >> i & 1;
+      for (let i2 = 7; i2 >= 0; i2--) {
+        const bit = symbol >> i2 & 1;
         re.encodeBit(this.coders, context, bit);
         context = context << 1 | bit;
       }
@@ -1169,11 +1169,11 @@
       let uMatchByte = matchByte;
       let context = 1;
       let same = true;
-      for (let i = 7; i >= 0; i--) {
-        const bit = symbol >> i & 1;
+      for (let i2 = 7; i2 >= 0; i2--) {
+        const bit = symbol >> i2 & 1;
         let state = context;
         if (same) {
-          const matchBit = uMatchByte >> i & 1;
+          const matchBit = uMatchByte >> i2 & 1;
           state += 1 + matchBit << 8;
           same = matchBit === bit;
         }
@@ -1188,25 +1188,25 @@
       let uMatchByte = matchByte;
       let price = 0;
       let context = 1;
-      let i = 7;
+      let i2 = 7;
       if (matchMode) {
-        while (i >= 0) {
-          const matchBit = uMatchByte >> i & 1;
-          const bit = symbol >> i & 1;
+        while (i2 >= 0) {
+          const matchBit = uMatchByte >> i2 & 1;
+          const bit = symbol >> i2 & 1;
           price += getBitPrice(this.coders[1 + matchBit << 8 + context], bit);
           context = context << 1 | bit;
           if (matchBit !== bit) {
-            i--;
+            i2--;
             break;
           }
-          i--;
+          i2--;
         }
       }
-      while (i >= 0) {
-        const bit = symbol >> i & 1;
+      while (i2 >= 0) {
+        const bit = symbol >> i2 & 1;
         price += getBitPrice(this.coders[context], bit);
         context = context << 1 | bit;
-        i--;
+        i2--;
       }
       return price;
     }
@@ -1232,8 +1232,8 @@
       this._coders = [];
       this._numPrevBits = numPrevBits;
       this._posMask = (1 << numPosBits) - 1;
-      for (let i = 0; i < numStates; i++) {
-        this._coders[i] = new LitSubCoder();
+      for (let i2 = 0; i2 < numStates; i2++) {
+        this._coders[i2] = new LitSubCoder();
       }
     }
     /**
@@ -1314,11 +1314,11 @@
         }
       }
       ++distance;
-      let i;
+      let i2;
       const pby = this._bufferOffset + this._pos + index;
-      for (i = 0; i < limit2 && this._bufferBase[pby + i] == this._bufferBase[pby + i - distance]; ++i)
+      for (i2 = 0; i2 < limit2 && this._bufferBase[pby + i2] == this._bufferBase[pby + i2 - distance]; ++i2)
         ;
-      return i;
+      return i2;
     }
     getNumAvailableBytes() {
       return this._streamPos - this._pos;
@@ -1628,14 +1628,14 @@
      * This is only called after reading one whole gigabyte.
      */
     normalizeLinks(items, numItems, subValue) {
-      for (let i = 0; i < numItems; ++i) {
-        let value = items[i];
+      for (let i2 = 0; i2 < numItems; ++i2) {
+        let value = items[i2];
         if (value <= subValue) {
           value = 0;
         } else {
           value -= subValue;
         }
-        items[i] = value;
+        items[i2] = value;
       }
     }
     setType(numHashBytes) {
@@ -1716,8 +1716,8 @@
         this.repDistances[0] = newDistance;
       } else {
         const temp = this.repDistances[repIndex];
-        for (let i = repIndex; i > 0; i--) {
-          this.repDistances[i] = this.repDistances[i - 1];
+        for (let i2 = repIndex; i2 > 0; i2--) {
+          this.repDistances[i2] = this.repDistances[i2 - 1];
         }
         this.repDistances[0] = temp;
       }
@@ -1790,7 +1790,7 @@
     }
     encodeReverseBits(value, numBits, rangeEncoder) {
       let modelIndex = 1;
-      for (let i = 0; i < numBits; i++) {
+      for (let i2 = 0; i2 < numBits; i2++) {
         const bit = value & 1;
         rangeEncoder.encodeBit(this.posEncoders, modelIndex, bit);
         modelIndex = modelIndex << 1 | bit;
@@ -1800,7 +1800,7 @@
     getReverseBitsPrice(value, numBits) {
       let price = 0;
       let modelIndex = 1;
-      for (let i = 0; i < numBits; i++) {
+      for (let i2 = 0; i2 < numBits; i2++) {
         const bit = value & 1;
         price += getBitPrice(this.posEncoders[modelIndex], bit);
         modelIndex = modelIndex << 1 | bit;
@@ -1900,8 +1900,8 @@
     baseInit() {
       this._state = 0;
       this._previousByte = 0;
-      for (let i = 0; i < 4; ++i) {
-        this._repDistances[i] = 0;
+      for (let i2 = 0; i2 < 4; ++i2) {
+        this._repDistances[i2] = 0;
       }
     }
     /**
@@ -1924,8 +1924,8 @@
       this.encoderState.initModels();
       this.positionEncoder.init();
       this._optimum = [];
-      for (let i = 0; i < 4096; i++) {
-        this._optimum[i] = {};
+      for (let i2 = 0; i2 < 4096; i2++) {
+        this._optimum[i2] = {};
       }
       this.initEncoderState();
       initBitModels(this._isMatch);
@@ -1936,8 +1936,8 @@
       initBitModels(this._isRepG2);
       initBitModels(this._posEncoders);
       this.initLiteralEncoder();
-      for (let i = 0; i < 4; ++i) {
-        initBitModels(this._posSlotEncoder[i].models);
+      for (let i2 = 0; i2 < 4; ++i2) {
+        initBitModels(this._posSlotEncoder[i2].models);
       }
       if (this._lenEncoder) {
         this._lenEncoder.init(1 << this._posStateBits);
@@ -1968,19 +1968,19 @@
      */
     initLiteralEncoder() {
       const totalStates = 1 << this._literalEncoder.numPrevBits + this._literalEncoder.numPosBits;
-      for (let i = 0; i < totalStates; ++i) {
-        initBitModels(this._literalEncoder.coders[i].decoders);
+      for (let i2 = 0; i2 < totalStates; ++i2) {
+        initBitModels(this._literalEncoder.coders[i2].decoders);
       }
     }
     /**
      * Create optimum structures
      */
     createOptimumStructures() {
-      for (let i = 0; i < 4096; ++i) {
-        this._optimum[i] = {};
+      for (let i2 = 0; i2 < 4096; ++i2) {
+        this._optimum[i2] = {};
       }
-      for (let i = 0; i < 4; ++i) {
-        this._posSlotEncoder[i] = createBitTree(6);
+      for (let i2 = 0; i2 < 4; ++i2) {
+        this._posSlotEncoder[i2] = createBitTree(6);
       }
     }
     /**
@@ -2080,8 +2080,8 @@
      */
     encodeLiteral(encoder, symbol) {
       let bit, context = 1;
-      for (let i = 7; i >= 0; --i) {
-        bit = symbol >> i & 1;
+      for (let i2 = 7; i2 >= 0; --i2) {
+        bit = symbol >> i2 & 1;
         this.encodeBit(encoder.decoders, context, bit);
         context = context << 1 | bit;
       }
@@ -2091,11 +2091,11 @@
      */
     encodeMatched(encoder, matchByte, symbol) {
       let bit, matchBit, state, same = true, context = 1;
-      for (let i = 7; i >= 0; --i) {
-        bit = symbol >> i & 1;
+      for (let i2 = 7; i2 >= 0; --i2) {
+        bit = symbol >> i2 & 1;
         state = context;
         if (same) {
-          matchBit = matchByte >> i & 1;
+          matchBit = matchByte >> i2 & 1;
           state += 1 + matchBit << 8;
           same = matchBit === bit;
         }
@@ -2114,9 +2114,9 @@
      */
     encodeDirectBits(valueToEncode, numTotalBits) {
       const rangeEncoder = this._rangeEncoder;
-      for (let i = numTotalBits - 1; i >= 0; i -= 1) {
+      for (let i2 = numTotalBits - 1; i2 >= 0; i2 -= 1) {
         rangeEncoder.rrange >>>= 1;
-        if ((valueToEncode >>> i & 1) == 1) {
+        if ((valueToEncode >>> i2 & 1) == 1) {
           rangeEncoder.low += BigInt(rangeEncoder.rrange >>> 0);
         }
         if (!(rangeEncoder.rrange & -16777216)) {
@@ -2133,7 +2133,7 @@
       if (!posAlignEncoder)
         return;
       let bit, m = 1;
-      for (let i = 0; i < posAlignEncoder.numBitLevels; ++i) {
+      for (let i2 = 0; i2 < posAlignEncoder.numBitLevels; ++i2) {
         bit = symbol & 1;
         this.encodeBit(posAlignEncoder.models, m, bit);
         m = m << 1 | bit;
@@ -2145,7 +2145,7 @@
      */
     reverseEncodeRange(startIndex, numBitLevels, symbol) {
       let bit, m = 1;
-      for (let i = 0; i < numBitLevels; ++i) {
+      for (let i2 = 0; i2 < numBitLevels; ++i2) {
         bit = symbol & 1;
         this.encodeBit(this._posEncoders, startIndex + m, bit);
         m = m << 1 | bit;
@@ -2210,8 +2210,8 @@
      * Fill alignment prices for position alignment encoder
      */
     fillAlignPrices() {
-      for (let i = 0; i < 16; ++i) {
-        this._alignPrices[i] = this.reverseGetPrice(this._posAlignEncoder, i);
+      for (let i2 = 0; i2 < 16; ++i2) {
+        this._alignPrices[i2] = this.reverseGetPrice(this._posAlignEncoder, i2);
       }
       this._alignPriceCount = 0;
     }
@@ -2220,11 +2220,11 @@
      */
     fillDistancesPrices() {
       let baseVal, bitTreeEncoder, footerBits, posSlot, st, st2;
-      for (let i = 4; i < 128; ++i) {
-        posSlot = this.getPosSlot(i);
+      for (let i2 = 4; i2 < 128; ++i2) {
+        posSlot = this.getPosSlot(i2);
         footerBits = (posSlot >> 1) - 1;
         baseVal = (2 | posSlot & 1) << footerBits;
-        this.tempPrices[i] = this.reverseGetPriceArray(this._posEncoders, baseVal - posSlot - 1, footerBits, i - baseVal);
+        this.tempPrices[i2] = this.reverseGetPriceArray(this._posEncoders, baseVal - posSlot - 1, footerBits, i2 - baseVal);
       }
       for (let lenToPosState = 0; lenToPosState < 4; ++lenToPosState) {
         bitTreeEncoder = this._posSlotEncoder[lenToPosState];
@@ -2236,11 +2236,11 @@
           this._posSlotPrices[st + posSlot] += (posSlot >> 1) - 1 - 4 << 6;
         }
         st2 = lenToPosState * 128;
-        for (let i = 0; i < 4; ++i) {
-          this._distancesPrices[st2 + i] = this._posSlotPrices[st + i];
+        for (let i2 = 0; i2 < 4; ++i2) {
+          this._distancesPrices[st2 + i2] = this._posSlotPrices[st + i2];
         }
-        for (let i = 4; i < 128; ++i) {
-          this._distancesPrices[st2 + i] = this._posSlotPrices[st + this.getPosSlot(i)] + this.tempPrices[i];
+        for (let i2 = 4; i2 < 128; ++i2) {
+          this._distancesPrices[st2 + i2] = this._posSlotPrices[st + this.getPosSlot(i2)] + this.tempPrices[i2];
         }
       }
       this._matchPriceCount = 0;
@@ -2262,7 +2262,7 @@
      */
     reverseGetPrice(encoder, symbol) {
       let bit, m = 1, price = 0;
-      for (let i = encoder.numBitLevels; i != 0; i -= 1) {
+      for (let i2 = encoder.numBitLevels; i2 != 0; i2 -= 1) {
         bit = symbol & 1;
         symbol >>>= 1;
         price += this.getPrice(encoder.models[m], bit);
@@ -2275,7 +2275,7 @@
      */
     reverseGetPriceArray(models, startIndex, numBitLevels, symbol) {
       let bit, m = 1, price = 0;
-      for (let i = numBitLevels; i != 0; i -= 1) {
+      for (let i2 = numBitLevels; i2 != 0; i2 -= 1) {
         bit = symbol & 1;
         symbol >>>= 1;
         price += PROB_PRICES[((models[startIndex + m] - bit ^ -bit) & 2047) >>> 2];
@@ -2300,15 +2300,15 @@
      */
     createEncoderStructures() {
       this._optimum = [];
-      for (let i = 0; i < 4096; i++) {
-        this._optimum[i] = {};
+      for (let i2 = 0; i2 < 4096; i2++) {
+        this._optimum[i2] = {};
       }
-      for (let i = 0; i < 4096; ++i) {
-        this._optimum[i] = {};
+      for (let i2 = 0; i2 < 4096; ++i2) {
+        this._optimum[i2] = {};
       }
       this._posSlotEncoder = new Array(4);
-      for (let i = 0; i < 4; ++i) {
-        this._posSlotEncoder[i] = createBitTree(6);
+      for (let i2 = 0; i2 < 4; ++i2) {
+        this._posSlotEncoder[i2] = createBitTree(6);
       }
     }
     /**
@@ -2349,21 +2349,21 @@
       return { decoders: subCoder.decoders };
     }
     getLiteralPrice(encoder, matchMode, matchByte, symbol) {
-      let bit, context = 1, i = 7, matchBit, price = 0;
+      let bit, context = 1, i2 = 7, matchBit, price = 0;
       if (matchMode) {
-        for (; i >= 0; --i) {
-          matchBit = matchByte >> i & 1;
-          bit = symbol >> i & 1;
+        for (; i2 >= 0; --i2) {
+          matchBit = matchByte >> i2 & 1;
+          bit = symbol >> i2 & 1;
           price += getBitPrice(encoder.decoders[(1 + matchBit << 8) + context], bit);
           context = context << 1 | bit;
           if (matchBit != bit) {
-            --i;
+            --i2;
             break;
           }
         }
       }
-      for (; i >= 0; --i) {
-        bit = symbol >> i & 1;
+      for (; i2 >= 0; --i2) {
+        bit = symbol >> i2 & 1;
         price += getBitPrice(encoder.decoders[context], bit);
         context = context << 1 | bit;
       }
@@ -2430,7 +2430,7 @@
     flushEncoding(nowPos) {
       this.releaseMFStream();
       this.writeEndMarker(nowPos & this._posStateMask);
-      for (let i = 0; i < 5; ++i) {
+      for (let i2 = 0; i2 < 5; ++i2) {
         this.shiftLow();
       }
     }
@@ -2486,11 +2486,11 @@
         numAvailableBytes = 273;
       }
       repMaxIndex = 0;
-      for (let i = 0; i < 4; ++i) {
-        this.reps[i] = this._repDistances[i];
-        this.repLens[i] = this._matchFinder.getMatchLen(-1, this.reps[i], 273);
-        if (this.repLens[i] > this.repLens[repMaxIndex]) {
-          repMaxIndex = i;
+      for (let i2 = 0; i2 < 4; ++i2) {
+        this.reps[i2] = this._repDistances[i2];
+        this.repLens[i2] = this._matchFinder.getMatchLen(-1, this.reps[i2], 273);
+        if (this.repLens[i2] > this.repLens[repMaxIndex]) {
+          repMaxIndex = i2;
         }
       }
       if (this.repLens[repMaxIndex] >= this._numFastBytes) {
@@ -2538,19 +2538,19 @@
         this._optimum[len].price = INFINITY_PRICE;
         len -= 1;
       } while (len >= 2);
-      for (let i = 0; i < 4; ++i) {
-        repLen = this.repLens[i];
+      for (let i2 = 0; i2 < 4; ++i2) {
+        repLen = this.repLens[i2];
         if (repLen < 2) {
           continue;
         }
-        price_4 = repMatchPrice + this.getPureRepPrice(i, this._state, posState);
+        price_4 = repMatchPrice + this.getPureRepPrice(i2, this._state, posState);
         do {
           curAndLenPrice = price_4 + this._repMatchLenEncoder.getPrice(repLen - 2, posState);
           optimum = this._optimum[repLen];
           if (curAndLenPrice < optimum.price) {
             optimum.price = curAndLenPrice;
             optimum.posPrev = 0;
-            optimum.backPrev = i;
+            optimum.backPrev = i2;
             optimum.prev1IsChar = 0;
           }
         } while ((repLen -= 1) >= 2);
@@ -2920,8 +2920,8 @@
             }
             distance = this._repDistances[pos];
             if (pos != 0) {
-              for (let i = pos; i >= 1; --i) {
-                this._repDistances[i] = this._repDistances[i - 1];
+              for (let i2 = pos; i2 >= 1; --i2) {
+                this._repDistances[i2] = this._repDistances[i2 - 1];
               }
               this._repDistances[0] = distance;
             }
@@ -2946,8 +2946,8 @@
               }
             }
             distance = pos;
-            for (let i = 3; i >= 1; --i) {
-              this._repDistances[i] = this._repDistances[i - 1];
+            for (let i2 = 3; i2 >= 1; --i2) {
+              this._repDistances[i2] = this._repDistances[i2 - 1];
             }
             this._repDistances[0] = distance;
             this._matchPriceCount += 1;
@@ -3000,8 +3000,8 @@
       for (let byteIndex = 0; byteIndex < 4; byteIndex++) {
         this.properties[1 + byteIndex] = this._dictionarySize >> 8 * byteIndex & 255;
       }
-      for (let i = 0; i < 5; i++) {
-        output.writeByte(this.properties[i]);
+      for (let i2 = 0; i2 < 5; i2++) {
+        output.writeByte(this.properties[i2]);
       }
     }
     initCompression(input, output, len, mode) {
@@ -3011,8 +3011,8 @@
       this.initialize();
       this.configure(mode);
       this.writeHeaderProperties(output);
-      for (let i = 0; i < 64; i += 8) {
-        output.writeByte(Number(len >> BigInt(i) & 0xffn) << 24 >> 24);
+      for (let i2 = 0; i2 < 64; i2 += 8) {
+        output.writeByte(Number(len >> BigInt(i2) & 0xffn) << 24 >> 24);
       }
       this._needReleaseMFStream = 0;
       this._inStream = input;
@@ -3152,13 +3152,13 @@
   encodeString_fn = function(inputString) {
     const l = inputString.length;
     const chars = [];
-    for (let i = 0; i < l; ++i) {
-      chars[i] = inputString.charCodeAt(i);
+    for (let i2 = 0; i2 < l; ++i2) {
+      chars[i2] = inputString.charCodeAt(i2);
     }
     const data = [];
     let elen = 0;
-    for (let i = 0; i < l; ++i) {
-      const ch = chars[i];
+    for (let i2 = 0; i2 < l; ++i2) {
+      const ch = chars[i2];
       if (ch >= 1 && ch <= 127) {
         data[elen++] = ch << 24 >> 24;
       } else if (!ch || ch >= 128 && ch <= 2047) {
@@ -3173,30 +3173,30 @@
     return data;
   };
   decodeUTF8_fn = function(utf) {
-    let j = 0, x, y, z, l = utf.length, buf = [], charCodes = [];
-    for (let i = 0; i < l; ++i, ++j) {
-      x = utf[i] & 255;
-      if (!(x & 128)) {
-        if (!x)
+    let j = 0, x2, y, z, l = utf.length, buf = [], charCodes = [];
+    for (let i2 = 0; i2 < l; ++i2, ++j) {
+      x2 = utf[i2] & 255;
+      if (!(x2 & 128)) {
+        if (!x2)
           return utf;
-        charCodes[j] = x;
-      } else if ((x & 224) == 192) {
-        if (i + 1 >= l)
+        charCodes[j] = x2;
+      } else if ((x2 & 224) == 192) {
+        if (i2 + 1 >= l)
           return String.fromCharCode(...utf);
-        y = utf[++i] & 255;
+        y = utf[++i2] & 255;
         if ((y & 192) != 128)
           return String.fromCharCode(...utf);
-        charCodes[j] = (x & 31) << 6 | y & 63;
-      } else if ((x & 240) == 224) {
-        if (i + 2 >= l)
+        charCodes[j] = (x2 & 31) << 6 | y & 63;
+      } else if ((x2 & 240) == 224) {
+        if (i2 + 2 >= l)
           return utf;
-        y = utf[++i] & 255;
+        y = utf[++i2] & 255;
         if ((y & 192) != 128)
           return utf;
-        z = utf[++i] & 255;
+        z = utf[++i2] & 255;
         if ((z & 192) != 128)
           return utf;
-        charCodes[j] = (x & 15) << 12 | (y & 63) << 6 | z & 63;
+        charCodes[j] = (x2 & 15) << 12 | (y & 63) << 6 | z & 63;
       } else {
         return utf;
       }
@@ -3301,7 +3301,7 @@
         dst.set(dst.subarray(matchPos, matchPos + matchCount), dstPos);
         dstPos += matchCount;
       } else {
-        for (let i = 0; i < matchCount; i++) {
+        for (let i2 = 0; i2 < matchCount; i2++) {
           dst[dstPos++] = dst[matchPos++];
         }
       }
@@ -3670,7 +3670,7 @@
     const headerSize = reader.readUInt32();
     reader.readUInt32();
     let compressedSize;
-    for (let i = count(reader.readInt32(), "level"); i > 0; i--) {
+    for (let i2 = count(reader.readInt32(), "level"); i2 > 0; i2--) {
       compressedSize = reader.readUInt32();
       reader.readUInt32();
     }
@@ -3696,7 +3696,7 @@
     const blocksData = base.signature === "UnityWeb" ? decompressLegacyLzma(stored) : stored;
     const info = new BinaryReader(blocksData, "big");
     const nodes = [];
-    for (let i = count(info.readInt32(), "directory node"); i > 0; i--) {
+    for (let i2 = count(info.readInt32(), "directory node"); i2 > 0; i2--) {
       nodes.push({
         path: info.readStringToNull(),
         offset: info.readUInt32(),
@@ -3735,7 +3735,7 @@
     const info = new BinaryReader(decompress2(header.flags & ArchiveFlags.CompressionTypeMask, blocksInfoBytes, header.uncompressedBlocksInfoSize, "blocks info"), "big");
     info.readBytes(UNCOMPRESSED_DATA_HASH_SIZE);
     const blocks = [];
-    for (let i = count(info.readInt32(), "storage block"); i > 0; i--) {
+    for (let i2 = count(info.readInt32(), "storage block"); i2 > 0; i2--) {
       blocks.push({
         uncompressedSize: info.readUInt32(),
         compressedSize: info.readUInt32(),
@@ -3743,7 +3743,7 @@
       });
     }
     const nodes = [];
-    for (let i = count(info.readInt32(), "directory node"); i > 0; i--) {
+    for (let i2 = count(info.readInt32(), "directory node"); i2 > 0; i2--) {
       nodes.push({
         offset: toSize(info.readInt64(), "node offset"),
         size: toSize(info.readInt64(), "node size"),
@@ -3765,9 +3765,9 @@
     }
     const blocksData = new Uint8Array(total);
     let written = 0;
-    for (let i = 0; i < blocks.length; i++) {
-      const block = blocks[i];
-      const chunk2 = decompress2(block.flags & BLOCK_COMPRESSION_TYPE_MASK, reader.readBytes(block.compressedSize), block.uncompressedSize, `block ${i}`);
+    for (let i2 = 0; i2 < blocks.length; i2++) {
+      const block = blocks[i2];
+      const chunk2 = decompress2(block.flags & BLOCK_COMPRESSION_TYPE_MASK, reader.readBytes(block.compressedSize), block.uncompressedSize, `block ${i2}`);
       blocksData.set(chunk2, written);
       written += block.uncompressedSize;
     }
@@ -3808,8 +3808,8 @@
     const parsed = [0, 0, 0];
     let part = 0;
     let value = -1;
-    for (let i = 0; i < revision.length && part < parsed.length; i++) {
-      const digit = revision.charCodeAt(i) - 48;
+    for (let i2 = 0; i2 < revision.length && part < parsed.length; i2++) {
+      const digit = revision.charCodeAt(i2) - 48;
       if (digit >= 0 && digit <= 9) {
         value = (value < 0 ? 0 : value) * 10 + digit;
       } else if (value >= 0) {
@@ -3871,7 +3871,7 @@
   var SERIALIZED_MIN_LENGTH = 20;
   var SERIALIZED_LARGE_MIN_LENGTH = 48;
   function hasMagic(data, magic, offset = 0) {
-    return data.length >= offset + magic.length && magic.every((byte, i) => data[offset + i] === byte);
+    return data.length >= offset + magic.length && magic.every((byte, i2) => data[offset + i2] === byte);
   }
   function readSignature(data) {
     let end = 0;
@@ -3975,8 +3975,8 @@
   function crc32(bytes, start = 0, end = bytes.length) {
     const t = table ?? (table = makeTable());
     let crc = 4294967295;
-    for (let i = start; i < end; i++)
-      crc = t[(crc ^ bytes[i]) & 255] ^ crc >>> 8;
+    for (let i2 = start; i2 < end; i2++)
+      crc = t[(crc ^ bytes[i2]) & 255] ^ crc >>> 8;
     return (crc ^ 4294967295) >>> 0;
   }
   var BuildTarget = {
@@ -4768,7 +4768,7 @@
     const nodeCount = readCount(reader, "type tree node");
     const stringBufferSize = readCount(reader, "type tree string buffer size");
     const nodes = [];
-    for (let i = 0; i < nodeCount; i++) {
+    for (let i2 = 0; i2 < nodeCount; i2++) {
       const version = reader.readUInt16();
       const level = reader.readUInt8();
       const typeFlags = reader.readUInt8();
@@ -4815,7 +4815,7 @@
       throw new CorruptError(`${count2} type dependencies at offset ${reader.position} need ${count2 * 4} bytes, ${reader.remaining} remain`);
     }
     const values = [];
-    for (let i = 0; i < count2; i++)
+    for (let i2 = 0; i2 < count2; i2++)
       values.push(reader.readInt32());
     return values;
   }
@@ -4889,7 +4889,7 @@
     const enableTypeTree = format >= SerializedFileFormatVersion.HasTypeTreeHashes ? reader.readUInt8() !== 0 : true;
     const typeCount = readCount(reader, "type");
     const types = [];
-    for (let i = 0; i < typeCount; i++) {
+    for (let i2 = 0; i2 < typeCount; i2++) {
       types.push(readSerializedType(reader, format, enableTypeTree, false));
     }
     let bigIdEnabled = 0;
@@ -4897,13 +4897,13 @@
       bigIdEnabled = reader.readInt32();
     const objectCount = readCount(reader, "object");
     const objects = [];
-    for (let i = 0; i < objectCount; i++) {
+    for (let i2 = 0; i2 < objectCount; i2++) {
       objects.push(readObjectInfo(reader, format, bigIdEnabled, header.dataOffset, types));
     }
     const scriptTypes = [];
     if (format >= SerializedFileFormatVersion.HasScriptTypeIndex) {
       const scriptCount = readCount(reader, "script type");
-      for (let i = 0; i < scriptCount; i++) {
+      for (let i2 = 0; i2 < scriptCount; i2++) {
         const localSerializedFileIndex = reader.readInt32();
         let localIdentifierInFile;
         if (format < SerializedFileFormatVersion.Unknown_14) {
@@ -4917,7 +4917,7 @@
     }
     const externalCount = readCount(reader, "external");
     const externals = [];
-    for (let i = 0; i < externalCount; i++) {
+    for (let i2 = 0; i2 < externalCount; i2++) {
       if (format >= SerializedFileFormatVersion.Unknown_6)
         reader.readStringToNull();
       let guid = null;
@@ -4932,7 +4932,7 @@
     const refTypes = [];
     if (format >= SerializedFileFormatVersion.SupportsRefObject) {
       const refTypeCount = readCount(reader, "ref type");
-      for (let i = 0; i < refTypeCount; i++) {
+      for (let i2 = 0; i2 < refTypeCount; i2++) {
         refTypes.push(readSerializedType(reader, format, enableTypeTree, true));
       }
     }
@@ -5006,7 +5006,7 @@
   }
   function parseUnityVersion(text) {
     const match = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:([A-Za-z]+)(\d+)?)?/.exec(text);
-    const part = (i) => Number(match?.[i] ?? 0);
+    const part = (i2) => Number(match?.[i2] ?? 0);
     return {
       version: [part(1), part(2), part(3), part(5)],
       buildType: match?.[4] ?? ""
@@ -5112,7 +5112,7 @@
   function readArray$5(reader, what, element) {
     const count2 = readCount(reader, `VideoClip ${reader.pathId} ${what}`);
     const out = [];
-    for (let i = 0; i < count2; i++)
+    for (let i2 = 0; i2 < count2; i2++)
       out.push(element(reader));
     return out;
   }
@@ -5430,14 +5430,14 @@
   }
   function readGUID(reader) {
     const out = {};
-    for (let i = 0; i < 4; i++)
-      out[`data[${i}]`] = reader.readUInt32();
+    for (let i2 = 0; i2 < 4; i2++)
+      out[`data[${i2}]`] = reader.readUInt32();
     return out;
   }
   function readArray$4(reader, owner, what, element) {
     const count2 = readCount(reader, `${owner} ${reader.pathId} ${what}`);
     const out = [];
-    for (let i = 0; i < count2; i++)
+    for (let i2 = 0; i2 < count2; i2++)
       out.push(element(reader));
     return out;
   }
@@ -5811,8 +5811,8 @@
       const little = this.reader.endian === "little";
       const size = this.mesh.m_IndexFormat === 0 ? 2 : 4;
       const out = new Uint32Array(Math.floor(bytes.length / size));
-      for (let i = 0; i < out.length; i++) {
-        out[i] = size === 2 ? view2.getUint16(i * 2, little) : view2.getUint32(i * 4, little);
+      for (let i2 = 0; i2 < out.length; i2++) {
+        out[i2] = size === 2 ? view2.getUint16(i2 * 2, little) : view2.getUint32(i2 * 4, little);
       }
       return out;
     }
@@ -5901,13 +5901,13 @@
           throw new UnsupportedError("bones per vertex", dimension, `${this.owner}: a vertex holds at most four bone ${weights ? "weights" : "indices"}`);
         }
         const skin = this.skin ?? (this.skin = newSkin(this.vertexCount));
-        for (let i = 0; i < this.vertexCount; i++) {
+        for (let i2 = 0; i2 < this.vertexCount; i2++) {
           for (let j = 0; j < dimension; j++) {
-            const value = values[i * dimension + j];
+            const value = values[i2 * dimension + j];
             if (weights)
-              skin[i].weight[j] = value;
+              skin[i2].weight[j] = value;
             else
-              skin[i].boneIndex[j] = value;
+              skin[i2].boneIndex[j] = value;
           }
         }
       }
@@ -5954,10 +5954,10 @@
       }
       let start = 0;
       for (let uv = 0; uv < 8; uv++) {
-        const bits = info >>> uv * 4 & 15;
-        if ((bits & 4) === 0)
+        const bits2 = info >>> uv * 4 & 15;
+        if ((bits2 & 4) === 0)
           continue;
-        const dimension = 1 + (bits & 3);
+        const dimension = 1 + (bits2 & 3);
         this.uv[uv] = this.unpackFloats(packed.m_UV, "m_UV", dimension, start, count2);
         start += dimension * count2;
       }
@@ -5974,32 +5974,32 @@
         throw new CorruptError(`${this.owner} m_CompressedMesh.${field}: ${count2} items need ${count2 * signsPerItem} signs, and there are ${signs.length}`);
       }
       const out = new Float32Array(count2 * width);
-      for (let i = 0; i < count2; i++) {
-        let x = xy[i * 2];
-        let y = xy[i * 2 + 1];
-        const zsqr = f(f(1 - f(x * x)) - f(y * y));
+      for (let i2 = 0; i2 < count2; i2++) {
+        let x2 = xy[i2 * 2];
+        let y = xy[i2 * 2 + 1];
+        const zsqr = f(f(1 - f(x2 * x2)) - f(y * y));
         let z;
         if (zsqr >= 0) {
           z = f(Math.sqrt(zsqr));
         } else {
           z = 0;
-          const length = f(Math.sqrt(f(f(f(x * x) + f(y * y)) + f(z * z))));
+          const length = f(Math.sqrt(f(f(f(x2 * x2) + f(y * y)) + f(z * z))));
           if (length > EPSILON) {
             const inverse = f(1 / length);
-            x = f(x * inverse);
+            x2 = f(x2 * inverse);
             y = f(y * inverse);
             z = f(z * inverse);
           } else {
-            x = y = z = 0;
+            x2 = y = z = 0;
           }
         }
-        if (signs[i * signsPerItem] === 0)
+        if (signs[i2 * signsPerItem] === 0)
           z = -z;
-        out[i * width] = x;
-        out[i * width + 1] = y;
-        out[i * width + 2] = z;
+        out[i2 * width] = x2;
+        out[i2 * width + 1] = y;
+        out[i2 * width + 2] = z;
         if (width === 4)
-          out[i * width + 3] = signs[i * 2 + 1] > 0 ? 1 : -1;
+          out[i2 * width + 3] = signs[i2 * 2 + 1] > 0 ? 1 : -1;
       }
       return out;
     }
@@ -6055,29 +6055,29 @@
      * `1 / m_Range`.
      */
     unpackFloats(vector, field, itemCount, start = 0, chunks = Math.trunc(vector.m_NumItems / itemCount)) {
-      const bits = vector.m_BitSize;
+      const bits2 = vector.m_BitSize;
       const total = itemCount * chunks;
       this.checkBits(vector, field, start, total);
       const scale = f(1 / vector.m_Range);
-      const denominator = f(scale * f((1 << bits) - 1 | 0));
-      const mask = (1 << bits >>> 0) - 1;
+      const denominator = f(scale * f((1 << bits2) - 1 | 0));
+      const mask = (1 << bits2 >>> 0) - 1;
       const out = new Float32Array(total);
-      const read = bitReader(vector.m_Data, bits * start);
-      for (let i = 0; i < total; i++) {
-        const x = (read(bits) & mask) >>> 0;
-        out[i] = f(f(f(x) / denominator) + vector.m_Start);
+      const read = bitReader(vector.m_Data, bits2 * start);
+      for (let i2 = 0; i2 < total; i2++) {
+        const x2 = (read(bits2) & mask) >>> 0;
+        out[i2] = f(f(f(x2) / denominator) + vector.m_Start);
       }
       return out;
     }
     /** Upstream `PackedIntVector.UnpackInts`: every item, as Int32 values. */
     unpackInts(vector, field) {
-      const bits = vector.m_BitSize;
+      const bits2 = vector.m_BitSize;
       this.checkBits(vector, field, 0, vector.m_NumItems);
-      const mask = (1 << bits) - 1 | 0;
+      const mask = (1 << bits2) - 1 | 0;
       const out = new Int32Array(vector.m_NumItems);
       const read = bitReader(vector.m_Data, 0);
-      for (let i = 0; i < out.length; i++)
-        out[i] = read(bits) & mask;
+      for (let i2 = 0; i2 < out.length; i2++)
+        out[i2] = read(bits2) & mask;
       return out;
     }
     /**
@@ -6100,14 +6100,14 @@
      * mesh's vertices.
      */
     triangles() {
-      return this.mesh.m_SubMeshes.map((subMesh2, i) => this.offsetTriangles(subMesh2, i));
+      return this.mesh.m_SubMeshes.map((subMesh2, i2) => this.offsetTriangles(subMesh2, i2));
     }
     /**
      * One submesh's triangles, each index plus the submesh's `baseVertex`,
      * which Unity adds when it draws (2017.3+, so always set at the 2019.1 floor).
      */
-    offsetTriangles(subMesh2, i) {
-      const triangles = this.subMeshTriangles(subMesh2, i);
+    offsetTriangles(subMesh2, i2) {
+      const triangles = this.subMeshTriangles(subMesh2, i2);
       const base = subMesh2.baseVertex ?? 0;
       if (base === 0)
         return triangles;
@@ -6115,14 +6115,14 @@
       for (let k = 0; k < triangles.length; k++) {
         const index = triangles[k] + base;
         if (index >= this.vertexCount) {
-          throw new CorruptError(`${this.owner} submesh ${i}: index ${index} (${triangles[k]} + baseVertex ${base}) is past the ${this.vertexCount} vertices`);
+          throw new CorruptError(`${this.owner} submesh ${i2}: index ${index} (${triangles[k]} + baseVertex ${base}) is past the ${this.vertexCount} vertices`);
         }
         out[k] = index;
       }
       return out;
     }
     /** One submesh's part of upstream's `GetTriangles`. */
-    subMeshTriangles(subMesh2, i) {
+    subMeshTriangles(subMesh2, i2) {
       const buffer = this.indexBuffer;
       const first = Math.floor(subMesh2.firstByte / (this.mesh.m_IndexFormat === 0 ? 2 : 4));
       const { indexCount, topology } = subMesh2;
@@ -6134,10 +6134,10 @@
       else if (topology === GfxPrimitiveType.Quads)
         reads = Math.ceil(indexCount / 4) * 4;
       else {
-        throw new UnsupportedError("mesh topology", topology, `${this.owner} submesh ${i}: only triangles, strips and quads make faces`);
+        throw new UnsupportedError("mesh topology", topology, `${this.owner} submesh ${i2}: only triangles, strips and quads make faces`);
       }
       if (reads > 0 && first + reads > buffer.length) {
-        throw new CorruptError(`${this.owner} submesh ${i}: indices ${first} to ${first + reads} run past the ${buffer.length} of the index buffer`);
+        throw new CorruptError(`${this.owner} submesh ${i2}: indices ${first} to ${first + reads} run past the ${buffer.length} of the index buffer`);
       }
       const at = (k) => buffer[first + k];
       if (topology === GfxPrimitiveType.Triangles)
@@ -6202,11 +6202,11 @@
   function bitReader(data, position) {
     let index = Math.floor(position / 8);
     let bit = position % 8;
-    return (bits) => {
-      let x = 0;
-      for (let have = 0; have < bits; ) {
-        x |= data[index] >> bit << have;
-        const take = Math.min(bits - have, 8 - bit);
+    return (bits2) => {
+      let x2 = 0;
+      for (let have = 0; have < bits2; ) {
+        x2 |= data[index] >> bit << have;
+        const take = Math.min(bits2 - have, 8 - bit);
         bit += take;
         have += take;
         if (bit === 8) {
@@ -6214,7 +6214,7 @@
           bit = 0;
         }
       }
-      return x;
+      return x2;
     };
   }
   function readTexture3D(reader) {
@@ -6389,8 +6389,8 @@
   }
   function readHash128(reader) {
     const out = {};
-    for (let i = 0; i < 16; i++)
-      out[`bytes[${i}]`] = reader.readUInt8();
+    for (let i2 = 0; i2 < 16; i2++)
+      out[`bytes[${i2}]`] = reader.readUInt8();
     return out;
   }
   function readShader(reader) {
@@ -6844,20 +6844,20 @@
   function tree(nodes) {
     const end = new Array(nodes.length);
     const open = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const level = nodes[i].level;
+    for (let i2 = 0; i2 < nodes.length; i2++) {
+      const level = nodes[i2].level;
       while (open.length > 0 && nodes[open[open.length - 1]].level >= level) {
-        end[open.pop()] = i;
+        end[open.pop()] = i2;
       }
-      open.push(i);
+      open.push(i2);
     }
-    for (const i of open)
-      end[i] = nodes.length;
+    for (const i2 of open)
+      end[i2] = nodes.length;
     return { nodes, end };
   }
-  function readValue(walk, t, i) {
+  function readValue(walk, t, i2) {
     const { reader } = walk;
-    const node = t.nodes[i];
+    const node = t.nodes[i2];
     let align = (node.metaFlag & ALIGN_BYTES) !== 0;
     let value;
     switch (node.type) {
@@ -6911,21 +6911,21 @@
         value = reader.readBytes(readCount(reader, `"${node.name}" TypelessData byte`));
         break;
       default: {
-        const child = i + 1;
-        if (child < t.end[i] && t.nodes[child].type === "Array") {
+        const child = i2 + 1;
+        if (child < t.end[i2] && t.nodes[child].type === "Array") {
           if ((t.nodes[child].metaFlag & ALIGN_BYTES) !== 0)
             align = true;
           value = readArray$3(walk, t, child, node.type === "map");
         } else if (node.type === "pair") {
-          value = readPair(walk, t, i);
+          value = readPair(walk, t, i2);
         } else if (node.type === "ReferencedObject") {
-          value = readReferencedObject(walk, t, i).value;
+          value = readReferencedObject(walk, t, i2).value;
         } else if (node.type === "ManagedReferencesRegistry") {
-          value = readRegistry(walk, t, i);
-        } else if (node.type === "EntityId" && child >= t.end[i]) {
+          value = readRegistry(walk, t, i2);
+        } else if (node.type === "EntityId" && child >= t.end[i2]) {
           value = readEntityId(walk.reader, node);
         } else {
-          value = readClass(walk, t, i);
+          value = readClass(walk, t, i2);
         }
       }
     }
@@ -6940,10 +6940,10 @@
       return reader.readUInt64();
     throw new UnsupportedError("EntityId size", node.byteSize, `"${node.name}" of object ${reader.pathId}: Unity writes 4 or 8 bytes`);
   }
-  function readClass(walk, t, i) {
+  function readClass(walk, t, i2) {
     const outer = walk.classHasRegistry;
     const out = {};
-    for (let c = i + 1; c < t.end[i]; c = t.end[c]) {
+    for (let c = i2 + 1; c < t.end[i2]; c = t.end[c]) {
       const child = t.nodes[c];
       if (child.type === "ManagedReferencesRegistry") {
         if (walk.classHasRegistry)
@@ -6975,18 +6975,18 @@
     }
     return values;
   }
-  function readPair(walk, t, i) {
-    const first = i + 1;
+  function readPair(walk, t, i2) {
+    const first = i2 + 1;
     const second = t.end[first];
-    if (first >= t.end[i] || second >= t.end[i]) {
-      throw new CorruptError(`type tree pair "${t.nodes[i].name}" lacks its first or second node`);
+    if (first >= t.end[i2] || second >= t.end[i2]) {
+      throw new CorruptError(`type tree pair "${t.nodes[i2].name}" lacks its first or second node`);
     }
     return [readValue(walk, t, first), readValue(walk, t, second)];
   }
   var TERMINUS = { class: "Terminus", ns: "UnityEngine.DMAT", asm: "FAKE_ASM" };
-  function readReferencedObject(walk, t, i) {
+  function readReferencedObject(walk, t, i2) {
     const out = {};
-    for (let c = i + 1; c < t.end[i]; c = t.end[c]) {
+    for (let c = i2 + 1; c < t.end[i2]; c = t.end[c]) {
       const child = t.nodes[c];
       if (child.type !== "ReferencedObjectData") {
         setField(out, child.name, readValue(walk, t, c));
@@ -7024,9 +7024,9 @@
     }
     return readValue(walk, t, 0);
   }
-  function readRegistry(walk, t, i) {
+  function readRegistry(walk, t, i2) {
     const out = {};
-    for (let c = i + 1; c < t.end[i]; c = t.end[c]) {
+    for (let c = i2 + 1; c < t.end[i2]; c = t.end[c]) {
       const child = t.nodes[c];
       if (child.type !== "ReferencedObject") {
         setField(out, child.name, readValue(walk, t, c));
@@ -7770,7 +7770,7 @@
   function readArray$2(reader, what, element) {
     const count2 = readCount(reader, `AssetBundle ${reader.pathId} ${what}`);
     const out = [];
-    for (let i = 0; i < count2; i++)
+    for (let i2 = 0; i2 < count2; i2++)
       out.push(element(reader));
     return out;
   }
@@ -7886,7 +7886,7 @@
   function readArray$1(reader, what, element) {
     const count2 = readCount(reader, `Material ${reader.pathId} ${what}`);
     const out = [];
-    for (let i = 0; i < count2; i++)
+    for (let i2 = 0; i2 < count2; i2++)
       out.push(element(reader));
     return out;
   }
@@ -8259,7 +8259,7 @@
   function readArray(reader, what, element) {
     const count2 = readCount(reader, `Font ${reader.pathId} ${what}`);
     const out = [];
-    for (let i = 0; i < count2; i++)
+    for (let i2 = 0; i2 < count2; i2++)
       out.push(element(reader));
     return out;
   }
@@ -9806,7 +9806,7 @@
     readVector3Array(length) {
       const count2 = length ?? readCount(this, "Vector3");
       const out = [];
-      for (let i = 0; i < count2; i++)
+      for (let i2 = 0; i2 < count2; i2++)
         out.push(this.readVector3());
       return out;
     }
@@ -9950,12 +9950,12 @@
         throw new TypeError(`${what} must be an array of nodes`);
       if (list.length === 0)
         throw new RangeError(`${what} is empty`);
-      out.set(key, list.map((node, i) => toNode(node, i, list, what)));
+      out.set(key, list.map((node, i2) => toNode(node, i2, list, what)));
     }
     return out;
   }
-  function toNode(node, i, list, what) {
-    const at = `${what}[${i}]`;
+  function toNode(node, i2, list, what) {
+    const at = `${what}[${i2}]`;
     if (node === null || typeof node !== "object")
       throw new TypeError(`${at} is not a node`);
     const n = node;
@@ -9970,15 +9970,15 @@
       }
     }
     const level = n.level;
-    const previous = i > 0 ? list[i - 1].level : -1;
-    if (i === 0 ? level !== 0 : level < 1 || level > previous + 1) {
+    const previous = i2 > 0 ? list[i2 - 1].level : -1;
+    if (i2 === 0 ? level !== 0 : level < 1 || level > previous + 1) {
       throw new RangeError(`${at}.level is ${level}; the root is level 0 and each node at most one deeper than the one before`);
     }
     return {
       type: n.type,
       name: n.name,
       byteSize: n.byteSize,
-      index: i,
+      index: i2,
       typeFlags: n.typeFlags ?? 0,
       version: n.version ?? 0,
       metaFlag: n.metaFlag,
@@ -10516,7 +10516,7 @@
       } else {
       }
       var out = console.log.bind(console);
-      var err = console.error.bind(console);
+      var err2 = console.error.bind(console);
       var wasmBinary;
       var wasmMemory;
       var ABORT = false;
@@ -10561,7 +10561,7 @@
       }
       function abort(what) {
         what = "Aborted(" + what + ")";
-        err(what);
+        err2(what);
         ABORT = true;
         what += ". Build with -sASSERTIONS for more info.";
         var e = new WebAssembly.RuntimeError(what);
@@ -10599,7 +10599,7 @@
           var instance = await WebAssembly.instantiate(binary, imports);
           return instance;
         } catch (reason) {
-          err(`failed to asynchronously prepare wasm: ${reason}`);
+          err2(`failed to asynchronously prepare wasm: ${reason}`);
           abort(reason);
         }
       }
@@ -10611,8 +10611,8 @@
             var instantiationResult = await WebAssembly.instantiateStreaming(response, imports);
             return instantiationResult;
           } catch (reason) {
-            err(`wasm streaming compile failed: ${reason}`);
-            err("falling back to ArrayBuffer instantiation");
+            err2(`wasm streaming compile failed: ${reason}`);
+            err2("falling back to ArrayBuffer instantiation");
           }
         }
         return instantiateArrayBuffer(binaryFile, imports);
@@ -10766,8 +10766,8 @@
       };
       var embind_init_charCodes = () => {
         var codes = new Array(256);
-        for (var i = 0; i < 256; ++i) {
-          codes[i] = String.fromCharCode(i);
+        for (var i2 = 0; i2 < 256; ++i2) {
+          codes[i2] = String.fromCharCode(i2);
         }
         embind_charCodes = codes;
       };
@@ -10928,8 +10928,8 @@
         }
       };
       function usesDestructorStack(argTypes) {
-        for (var i = 1; i < argTypes.length; ++i) {
-          if (argTypes[i] !== null && argTypes[i].destructorFunction === void 0) {
+        for (var i2 = 1; i2 < argTypes.length; ++i2) {
+          if (argTypes[i2] !== null && argTypes[i2].destructorFunction === void 0) {
             return true;
           }
         }
@@ -10943,9 +10943,9 @@
         if (isClassMethodFunc) {
           argsListWired.push("thisWired");
         }
-        for (var i = 0; i < argCount; ++i) {
-          argsList.push(`arg${i}`);
-          argsListWired.push(`arg${i}Wired`);
+        for (var i2 = 0; i2 < argCount; ++i2) {
+          argsList.push(`arg${i2}`);
+          argsListWired.push(`arg${i2}Wired`);
         }
         argsList = argsList.join(",");
         argsListWired = argsListWired.join(",");
@@ -10960,19 +10960,19 @@
           invokerFnBody += `var thisWired = classParam['toWireType'](${dtorStack}, this);
 `;
         }
-        for (var i = 0; i < argCount; ++i) {
-          invokerFnBody += `var arg${i}Wired = argType${i}['toWireType'](${dtorStack}, arg${i});
+        for (var i2 = 0; i2 < argCount; ++i2) {
+          invokerFnBody += `var arg${i2}Wired = argType${i2}['toWireType'](${dtorStack}, arg${i2});
 `;
-          args1.push(`argType${i}`);
+          args1.push(`argType${i2}`);
         }
         invokerFnBody += (returns || isAsync ? "var rv = " : "") + `invoker(${argsListWired});
 `;
         if (needsDestructorStack) {
           invokerFnBody += "runDestructors(destructors);\n";
         } else {
-          for (var i = isClassMethodFunc ? 1 : 2; i < argTypes.length; ++i) {
-            var paramName = i === 1 ? "thisWired" : "arg" + (i - 2) + "Wired";
-            if (argTypes[i].destructorFunction !== null) {
+          for (var i2 = isClassMethodFunc ? 1 : 2; i2 < argTypes.length; ++i2) {
+            var paramName = i2 === 1 ? "thisWired" : "arg" + (i2 - 2) + "Wired";
+            if (argTypes[i2].destructorFunction !== null) {
               invokerFnBody += `${paramName}_dtor(${paramName});
 `;
               args1.push(`${paramName}_dtor`);
@@ -10995,13 +10995,13 @@
         var needsDestructorStack = usesDestructorStack(argTypes);
         var returns = argTypes[0].name !== "void";
         var closureArgs = [humanName, throwBindingError, cppInvokerFunc, cppTargetFunc, runDestructors, argTypes[0], argTypes[1]];
-        for (var i = 0; i < argCount - 2; ++i) {
-          closureArgs.push(argTypes[i + 2]);
+        for (var i2 = 0; i2 < argCount - 2; ++i2) {
+          closureArgs.push(argTypes[i2 + 2]);
         }
         if (!needsDestructorStack) {
-          for (var i = isClassMethodFunc ? 1 : 2; i < argTypes.length; ++i) {
-            if (argTypes[i].destructorFunction !== null) {
-              closureArgs.push(argTypes[i].destructorFunction);
+          for (var i2 = isClassMethodFunc ? 1 : 2; i2 < argTypes.length; ++i2) {
+            if (argTypes[i2].destructorFunction !== null) {
+              closureArgs.push(argTypes[i2].destructorFunction);
             }
           }
         }
@@ -11039,8 +11039,8 @@
       };
       var heap32VectorToArray = (count2, firstElement) => {
         var array = [];
-        for (var i = 0; i < count2; i++) {
-          array.push(HEAPU32[firstElement + i * 4 >> 2]);
+        for (var i2 = 0; i2 < count2; i2++) {
+          array.push(HEAPU32[firstElement + i2 * 4 >> 2]);
         }
         return array;
       };
@@ -11120,23 +11120,23 @@
           if (myTypeConverters.length !== myTypes.length) {
             throwInternalError("Mismatched type converter count");
           }
-          for (var i = 0; i < myTypes.length; ++i) {
-            registerType(myTypes[i], myTypeConverters[i]);
+          for (var i2 = 0; i2 < myTypes.length; ++i2) {
+            registerType(myTypes[i2], myTypeConverters[i2]);
           }
         }
         var typeConverters = new Array(dependentTypes.length);
         var unregisteredTypes = [];
         var registered = 0;
-        dependentTypes.forEach((dt, i) => {
+        dependentTypes.forEach((dt, i2) => {
           if (registeredTypes.hasOwnProperty(dt)) {
-            typeConverters[i] = registeredTypes[dt];
+            typeConverters[i2] = registeredTypes[dt];
           } else {
             unregisteredTypes.push(dt);
             if (!awaitingDependencies.hasOwnProperty(dt)) {
               awaitingDependencies[dt] = [];
             }
             awaitingDependencies[dt].push(() => {
-              typeConverters[i] = registeredTypes[dt];
+              typeConverters[i2] = registeredTypes[dt];
               ++registered;
               if (registered === unregisteredTypes.length) {
                 onComplete(typeConverters);
@@ -11210,10 +11210,10 @@
         if (!(maxBytesToWrite > 0)) return 0;
         var startIdx = outIdx;
         var endIdx = outIdx + maxBytesToWrite - 1;
-        for (var i = 0; i < str.length; ++i) {
-          var u = str.charCodeAt(i);
+        for (var i2 = 0; i2 < str.length; ++i2) {
+          var u = str.charCodeAt(i2);
           if (u >= 55296 && u <= 57343) {
-            var u1 = str.charCodeAt(++i);
+            var u1 = str.charCodeAt(++i2);
             u = 65536 + ((u & 1023) << 10) | u1 & 1023;
           }
           if (u <= 127) {
@@ -11242,15 +11242,15 @@
       var stringToUTF8 = (str, outPtr, maxBytesToWrite) => stringToUTF8Array(str, HEAPU8, outPtr, maxBytesToWrite);
       var lengthBytesUTF8 = (str) => {
         var len = 0;
-        for (var i = 0; i < str.length; ++i) {
-          var c = str.charCodeAt(i);
+        for (var i2 = 0; i2 < str.length; ++i2) {
+          var c = str.charCodeAt(i2);
           if (c <= 127) {
             len++;
           } else if (c <= 2047) {
             len += 2;
           } else if (c >= 55296 && c <= 57343) {
             len += 4;
-            ++i;
+            ++i2;
           } else {
             len += 3;
           }
@@ -11302,9 +11302,9 @@
           var str;
           if (stdStringIsUTF8) {
             var decodeStartPtr = payload;
-            for (var i = 0; i <= length; ++i) {
-              var currentBytePtr = payload + i;
-              if (i == length || HEAPU8[currentBytePtr] == 0) {
+            for (var i2 = 0; i2 <= length; ++i2) {
+              var currentBytePtr = payload + i2;
+              if (i2 == length || HEAPU8[currentBytePtr] == 0) {
                 var maxRead = currentBytePtr - decodeStartPtr;
                 var stringSegment = UTF8ToString(decodeStartPtr, maxRead);
                 if (str === void 0) {
@@ -11318,8 +11318,8 @@
             }
           } else {
             var a = new Array(length);
-            for (var i = 0; i < length; ++i) {
-              a[i] = String.fromCharCode(HEAPU8[payload + i]);
+            for (var i2 = 0; i2 < length; ++i2) {
+              a[i2] = String.fromCharCode(HEAPU8[payload + i2]);
             }
             str = a.join("");
           }
@@ -11346,13 +11346,13 @@
             if (stdStringIsUTF8) {
               stringToUTF8(value, ptr, length + 1);
             } else {
-              for (var i = 0; i < length; ++i) {
-                var charCode = value.charCodeAt(i);
+              for (var i2 = 0; i2 < length; ++i2) {
+                var charCode = value.charCodeAt(i2);
                 if (charCode > 255) {
                   _free(base);
                   throwBindingError("String has UTF-16 code units that do not fit in 8 bits");
                 }
-                HEAPU8[ptr + i] = charCode;
+                HEAPU8[ptr + i2] = charCode;
               }
             }
           } else {
@@ -11375,8 +11375,8 @@
         endPtr = idx << 1;
         if (endPtr - ptr > 32 && UTF16Decoder) return UTF16Decoder.decode(HEAPU8.subarray(ptr, endPtr));
         var str = "";
-        for (var i = 0; !(i >= maxBytesToRead / 2); ++i) {
-          var codeUnit = HEAP16[ptr + i * 2 >> 1];
+        for (var i2 = 0; !(i2 >= maxBytesToRead / 2); ++i2) {
+          var codeUnit = HEAP16[ptr + i2 * 2 >> 1];
           if (codeUnit == 0) break;
           str += String.fromCharCode(codeUnit);
         }
@@ -11388,8 +11388,8 @@
         maxBytesToWrite -= 2;
         var startPtr = outPtr;
         var numCharsToWrite = maxBytesToWrite < str.length * 2 ? maxBytesToWrite / 2 : str.length;
-        for (var i = 0; i < numCharsToWrite; ++i) {
-          var codeUnit = str.charCodeAt(i);
+        for (var i2 = 0; i2 < numCharsToWrite; ++i2) {
+          var codeUnit = str.charCodeAt(i2);
           HEAP16[outPtr >> 1] = codeUnit;
           outPtr += 2;
         }
@@ -11398,12 +11398,12 @@
       };
       var lengthBytesUTF16 = (str) => str.length * 2;
       var UTF32ToString = (ptr, maxBytesToRead) => {
-        var i = 0;
+        var i2 = 0;
         var str = "";
-        while (!(i >= maxBytesToRead / 4)) {
-          var utf32 = HEAP32[ptr + i * 4 >> 2];
+        while (!(i2 >= maxBytesToRead / 4)) {
+          var utf32 = HEAP32[ptr + i2 * 4 >> 2];
           if (utf32 == 0) break;
-          ++i;
+          ++i2;
           if (utf32 >= 65536) {
             var ch = utf32 - 65536;
             str += String.fromCharCode(55296 | ch >> 10, 56320 | ch & 1023);
@@ -11418,10 +11418,10 @@
         if (maxBytesToWrite < 4) return 0;
         var startPtr = outPtr;
         var endPtr = startPtr + maxBytesToWrite - 4;
-        for (var i = 0; i < str.length; ++i) {
-          var codeUnit = str.charCodeAt(i);
+        for (var i2 = 0; i2 < str.length; ++i2) {
+          var codeUnit = str.charCodeAt(i2);
           if (codeUnit >= 55296 && codeUnit <= 57343) {
-            var trailSurrogate = str.charCodeAt(++i);
+            var trailSurrogate = str.charCodeAt(++i2);
             codeUnit = 65536 + ((codeUnit & 1023) << 10) | trailSurrogate & 1023;
           }
           HEAP32[outPtr >> 2] = codeUnit;
@@ -11433,9 +11433,9 @@
       };
       var lengthBytesUTF32 = (str) => {
         var len = 0;
-        for (var i = 0; i < str.length; ++i) {
-          var codeUnit = str.charCodeAt(i);
-          if (codeUnit >= 55296 && codeUnit <= 57343) ++i;
+        for (var i2 = 0; i2 < str.length; ++i2) {
+          var codeUnit = str.charCodeAt(i2);
+          if (codeUnit >= 55296 && codeUnit <= 57343) ++i2;
           len += 4;
         }
         return len;
@@ -11458,9 +11458,9 @@
           var length = HEAPU32[value >> 2];
           var str;
           var decodeStartPtr = value + 4;
-          for (var i = 0; i <= length; ++i) {
-            var currentBytePtr = value + 4 + i * charSize;
-            if (i == length || readCharAt(currentBytePtr) == 0) {
+          for (var i2 = 0; i2 <= length; ++i2) {
+            var currentBytePtr = value + 4 + i2 * charSize;
+            if (i2 == length || readCharAt(currentBytePtr) == 0) {
               var maxReadBytes = currentBytePtr - decodeStartPtr;
               var stringSegment = decodeString(decodeStartPtr, maxReadBytes);
               if (str === void 0) {
@@ -11577,20 +11577,20 @@
       var printChar = (stream, curr) => {
         var buffer = printCharBuffers[stream];
         if (curr === 0 || curr === 10) {
-          (stream === 1 ? out : err)(UTF8ArrayToString(buffer));
+          (stream === 1 ? out : err2)(UTF8ArrayToString(buffer));
           buffer.length = 0;
         } else {
           buffer.push(curr);
         }
       };
-      var _fd_write = (fd, iov, iovcnt, pnum) => {
+      var _fd_write = (fd2, iov, iovcnt, pnum) => {
         var num = 0;
-        for (var i = 0; i < iovcnt; i++) {
+        for (var i2 = 0; i2 < iovcnt; i2++) {
           var ptr = HEAPU32[iov >> 2];
           var len = HEAPU32[iov + 4 >> 2];
           iov += 8;
           for (var j = 0; j < len; j++) {
-            printChar(fd, HEAPU8[ptr + j]);
+            printChar(fd2, HEAPU8[ptr + j]);
           }
           num += len;
         }
@@ -11634,13 +11634,13 @@
         var cArgs = [];
         var stack = 0;
         if (args) {
-          for (var i = 0; i < args.length; i++) {
-            var converter = toC[argTypes[i]];
+          for (var i2 = 0; i2 < args.length; i2++) {
+            var converter = toC[argTypes[i2]];
             if (converter) {
               if (stack === 0) stack = stackSave();
-              cArgs[i] = converter(args[i]);
+              cArgs[i2] = converter(args[i2]);
             } else {
-              cArgs[i] = args[i];
+              cArgs[i2] = args[i2];
             }
           }
         }
@@ -11959,129 +11959,129 @@
     }
     const out = new Uint8Array(pixels * 4);
     const view2 = new DataView(data.buffer, data.byteOffset, data.byteLength);
-    const u16 = (i) => view2.getUint16(i, true);
-    const f322 = (i) => view2.getFloat32(i, true);
-    const half = (i) => halfToFloat2(view2.getUint16(i, true));
+    const u162 = (i2) => view2.getUint16(i2, true);
+    const f322 = (i2) => view2.getFloat32(i2, true);
+    const half = (i2) => halfToFloat2(view2.getUint16(i2, true));
     switch (format) {
       case TextureFormat.Alpha8:
-        for (let i = 0; i < pixels; i++) {
-          out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 255;
-          out[i * 4 + 3] = data[i];
+        for (let i2 = 0; i2 < pixels; i2++) {
+          out[i2 * 4] = out[i2 * 4 + 1] = out[i2 * 4 + 2] = 255;
+          out[i2 * 4 + 3] = data[i2];
         }
         break;
       case TextureFormat.ARGB4444:
-        for (let i = 0; i < pixels; i++) {
-          const p = u16(i * 2);
-          put(out, i, nibble(p >> 8), nibble(p >> 4), nibble(p), nibble(p >> 12));
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const p = u162(i2 * 2);
+          put(out, i2, nibble(p >> 8), nibble(p >> 4), nibble(p), nibble(p >> 12));
         }
         break;
       case TextureFormat.RGB24:
-        for (let i = 0; i < pixels; i++) {
-          put(out, i, data[i * 3], data[i * 3 + 1], data[i * 3 + 2], 255);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          put(out, i2, data[i2 * 3], data[i2 * 3 + 1], data[i2 * 3 + 2], 255);
         }
         break;
       case TextureFormat.RGBA32:
         out.set(data.subarray(0, need));
         break;
       case TextureFormat.ARGB32:
-        for (let i = 0; i < pixels; i++) {
-          put(out, i, data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3], data[i * 4]);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          put(out, i2, data[i2 * 4 + 1], data[i2 * 4 + 2], data[i2 * 4 + 3], data[i2 * 4]);
         }
         break;
       case TextureFormat.RGB565:
-        for (let i = 0; i < pixels; i++) {
-          const p = u16(i * 2);
-          put(out, i, p >> 8 & 248 | p >> 13, p >> 3 & 252 | p >> 9 & 3, p << 3 & 248 | p >> 2 & 7, 255);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const p = u162(i2 * 2);
+          put(out, i2, p >> 8 & 248 | p >> 13, p >> 3 & 252 | p >> 9 & 3, p << 3 & 248 | p >> 2 & 7, 255);
         }
         break;
       case TextureFormat.R16:
-        for (let i = 0; i < pixels; i++)
-          put(out, i, downscale16(u16(i * 2)), 0, 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++)
+          put(out, i2, downscale16(u162(i2 * 2)), 0, 0, 255);
         break;
       case TextureFormat.R8:
-        for (let i = 0; i < pixels; i++)
-          put(out, i, data[i], 0, 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++)
+          put(out, i2, data[i2], 0, 0, 255);
         break;
       case TextureFormat.RG16:
-        for (let i = 0; i < pixels; i++) {
-          put(out, i, data[i * 2], data[i * 2 + 1], 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          put(out, i2, data[i2 * 2], data[i2 * 2 + 1], 0, 255);
         }
         break;
       case TextureFormat.RG32:
       case TextureFormat.RGB48:
       case TextureFormat.RGBA64:
-        for (let i = 0; i < pixels; i++) {
-          const o = i * bpp;
-          put(out, i, downscale16(u16(o)), downscale16(u16(o + 2)), bpp >= 6 ? downscale16(u16(o + 4)) : 0, bpp === 8 ? downscale16(u16(o + 6)) : 255);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const o = i2 * bpp;
+          put(out, i2, downscale16(u162(o)), downscale16(u162(o + 2)), bpp >= 6 ? downscale16(u162(o + 4)) : 0, bpp === 8 ? downscale16(u162(o + 6)) : 255);
         }
         break;
       case TextureFormat.RGBA4444:
-        for (let i = 0; i < pixels; i++) {
-          const p = u16(i * 2);
-          put(out, i, nibble(p >> 12), nibble(p >> 8), nibble(p >> 4), nibble(p));
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const p = u162(i2 * 2);
+          put(out, i2, nibble(p >> 12), nibble(p >> 8), nibble(p >> 4), nibble(p));
         }
         break;
       case TextureFormat.BGRA32:
-        for (let i = 0; i < pixels; i++) {
-          put(out, i, data[i * 4 + 2], data[i * 4 + 1], data[i * 4], data[i * 4 + 3]);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          put(out, i2, data[i2 * 4 + 2], data[i2 * 4 + 1], data[i2 * 4], data[i2 * 4 + 3]);
         }
         break;
       case TextureFormat.RHalf:
-        for (let i = 0; i < pixels; i++)
-          put(out, i, unorm(half(i * 2)), 0, 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++)
+          put(out, i2, unorm(half(i2 * 2)), 0, 0, 255);
         break;
       case TextureFormat.RGHalf:
-        for (let i = 0; i < pixels; i++) {
-          put(out, i, unorm(half(i * 4)), unorm(half(i * 4 + 2)), 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          put(out, i2, unorm(half(i2 * 4)), unorm(half(i2 * 4 + 2)), 0, 255);
         }
         break;
       case TextureFormat.RGBAHalf:
-        for (let i = 0; i < pixels; i++) {
-          const o = i * 8;
-          put(out, i, unorm(half(o)), unorm(half(o + 2)), unorm(half(o + 4)), unorm(half(o + 6)));
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const o = i2 * 8;
+          put(out, i2, unorm(half(o)), unorm(half(o + 2)), unorm(half(o + 4)), unorm(half(o + 6)));
         }
         break;
       case TextureFormat.RFloat:
-        for (let i = 0; i < pixels; i++)
-          put(out, i, unorm(f322(i * 4)), 0, 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++)
+          put(out, i2, unorm(f322(i2 * 4)), 0, 0, 255);
         break;
       case TextureFormat.RGFloat:
-        for (let i = 0; i < pixels; i++) {
-          put(out, i, unorm(f322(i * 8)), unorm(f322(i * 8 + 4)), 0, 255);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          put(out, i2, unorm(f322(i2 * 8)), unorm(f322(i2 * 8 + 4)), 0, 255);
         }
         break;
       case TextureFormat.RGBAFloat:
-        for (let i = 0; i < pixels; i++) {
-          const o = i * 16;
-          put(out, i, unorm(f322(o)), unorm(f322(o + 4)), unorm(f322(o + 8)), unorm(f322(o + 12)));
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const o = i2 * 16;
+          put(out, i2, unorm(f322(o)), unorm(f322(o + 4)), unorm(f322(o + 8)), unorm(f322(o + 12)));
         }
         break;
       case TextureFormat.YUY2:
-        for (let i = 0; i < pixels; i += 2) {
-          const y0 = data[i * 2] - 16;
-          const d = data[i * 2 + 1] - 128;
-          const y1 = data[i * 2 + 2] - 16;
-          const e = data[i * 2 + 3] - 128;
-          yuv(out, i, y0, d, e);
-          yuv(out, i + 1, y1, d, e);
+        for (let i2 = 0; i2 < pixels; i2 += 2) {
+          const y0 = data[i2 * 2] - 16;
+          const d = data[i2 * 2 + 1] - 128;
+          const y1 = data[i2 * 2 + 2] - 16;
+          const e = data[i2 * 2 + 3] - 128;
+          yuv(out, i2, y0, d, e);
+          yuv(out, i2 + 1, y1, d, e);
         }
         break;
       case TextureFormat.RGB9e5Float:
-        for (let i = 0; i < pixels; i++) {
-          const n = view2.getUint32(i * 4, true);
+        for (let i2 = 0; i2 < pixels; i2++) {
+          const n = view2.getUint32(i2 * 4, true);
           const scale = 2 ** ((n >>> 27) - 24);
           const channel = (shift) => roundByte((n >>> shift & 511) * scale * 255);
-          put(out, i, channel(0), channel(9), channel(18), 255);
+          put(out, i2, channel(0), channel(9), channel(18), 255);
         }
         break;
     }
     return { data: out, width, height };
   }
-  function put(out, i, r, g, b, a) {
-    out[i * 4] = r;
-    out[i * 4 + 1] = g;
-    out[i * 4 + 2] = b;
-    out[i * 4 + 3] = a;
+  function put(out, i2, r, g, b, a) {
+    out[i2 * 4] = r;
+    out[i2 * 4 + 1] = g;
+    out[i2 * 4 + 2] = b;
+    out[i2 * 4 + 3] = a;
   }
   function nibble(v) {
     return (v & 15) * 17;
@@ -12089,11 +12089,11 @@
   function downscale16(c) {
     return c * 255 + 32895 >> 16;
   }
-  function yuv(out, i, c, d, e) {
-    put(out, i, clamp(298 * c + 409 * e + 128 >> 8), clamp(298 * c - 100 * d - 208 * e + 128 >> 8), clamp(298 * c + 516 * d + 128 >> 8), 255);
+  function yuv(out, i2, c, d, e) {
+    put(out, i2, clamp(298 * c + 409 * e + 128 >> 8), clamp(298 * c - 100 * d - 208 * e + 128 >> 8), clamp(298 * c + 516 * d + 128 >> 8), 255);
   }
-  function clamp(x) {
-    return x < 0 ? 0 : x > 255 ? 255 : x;
+  function clamp(x2) {
+    return x2 < 0 ? 0 : x2 > 255 ? 255 : x2;
   }
   function unorm(v) {
     return roundByte(Math.fround(v * 255));
@@ -12122,9 +12122,9 @@
     if (platform !== BuildTarget.XBOX360 || !XBOX360_SWAPPED.has(format))
       return data;
     const out = new Uint8Array(data.length);
-    for (let i = 0; i + 1 < data.length; i += 2) {
-      out[i] = data[i + 1];
-      out[i + 1] = data[i];
+    for (let i2 = 0; i2 + 1 < data.length; i2 += 2) {
+      out[i2] = data[i2 + 1];
+      out[i2 + 1] = data[i2];
     }
     if (data.length % 2 === 1)
       out[data.length - 1] = data[data.length - 1];
@@ -12220,8 +12220,8 @@
       for (let gobX = 0; gobX < gobsAcross; gobX++) {
         for (let gob = 0; gob < gobsPerBlock; gob++) {
           const top = (block * gobsPerBlock + gob) * GOB_HEIGHT;
-          for (const [x, y] of GOB_MAP) {
-            const dst = ((top + y) * texelsAcross + gobX * GOB_WIDTH + x) * 16;
+          for (const [x2, y] of GOB_MAP) {
+            const dst = ((top + y) * texelsAcross + gobX * GOB_WIDTH + x2) * 16;
             out.set(data.subarray(src, src + 16), dst);
             src += 16;
           }
@@ -12378,10 +12378,10 @@
     if (out === null || out.length !== width * height * 4) {
       throw new CorruptError(`texture2ddecoder-wasm could not decode ${describe(format)} at ${width} x ${height} (${out === null ? "no output" : `${out.length} bytes out`})`);
     }
-    for (let i = 0; i < out.length; i += 4) {
-      const b = out[i];
-      out[i] = out[i + 2];
-      out[i + 2] = b;
+    for (let i2 = 0; i2 < out.length; i2 += 4) {
+      const b = out[i2];
+      out[i2] = out[i2 + 2];
+      out[i2 + 2] = b;
     }
     return { data: out, width, height };
   }
@@ -12530,8 +12530,8 @@
   }
   var f32$1 = Math.fround;
   var EPSILON2 = 1e-8;
-  function resizeCrop(image, toWidth, toHeight, x, y, width, height) {
-    const columns = kernels(image.width, toWidth, x, width);
+  function resizeCrop(image, toWidth, toHeight, x2, y, width, height) {
+    const columns = kernels(image.width, toWidth, x2, width);
     const rows = kernels(image.height, toHeight, y, height);
     const first = Math.min(...rows.map((k) => k.start));
     const last = Math.max(...rows.map((k) => k.start + k.weights.length));
@@ -12599,11 +12599,11 @@
     return Math.abs(value - nearest) < EPSILON2 ? nearest : Math.floor(value);
   }
   function bicubic(distance) {
-    const x = Math.abs(distance);
-    if (x <= 1)
-      return f32$1(f32$1(f32$1(f32$1(f32$1(1.5 * x) - 2.5) * x) * x) + 1);
-    if (x < 2)
-      return f32$1(f32$1(f32$1(f32$1(f32$1(f32$1(-0.5 * x) + 2.5) * x) - 4) * x) + 2);
+    const x2 = Math.abs(distance);
+    if (x2 <= 1)
+      return f32$1(f32$1(f32$1(f32$1(f32$1(1.5 * x2) - 2.5) * x2) * x2) + 1);
+    if (x2 < 2)
+      return f32$1(f32$1(f32$1(f32$1(f32$1(f32$1(-0.5 * x2) + 2.5) * x2) - 4) * x2) + 2);
     return 0;
   }
   function kernels(from, to, first, count2) {
@@ -12611,8 +12611,8 @@
     const scale = Math.max(ratio, 1);
     const radius = ceilTolerant(scale * 2);
     const out = [];
-    for (let i = first; i < first + count2; i++) {
-      const c = (i + 0.5) * ratio - 0.5;
+    for (let i2 = first; i2 < first + count2; i2++) {
+      const c = (i2 + 0.5) * ratio - 0.5;
       const start = Math.max(ceilTolerant(c - radius), 0);
       const end = Math.min(floorTolerant(c + radius), from - 1);
       const values = [];
@@ -12756,8 +12756,8 @@
       throw new UnsupportedError("sprite alpha texture size", `${alpha.width} x ${alpha.height}`, `${what}'s texture is ${width} x ${height}; its alpha texture is merged pixel for pixel, and resampling it is not implemented`);
     }
     const data = new Uint8Array(image.data);
-    for (let i = 3; i < data.length; i += 4)
-      data[i] = alpha.data[i - 3];
+    for (let i2 = 3; i2 < data.length; i2 += 4)
+      data[i2] = alpha.data[i2 - 3];
     return { data, width, height };
   }
   function sameKey(a, b) {
@@ -12765,8 +12765,8 @@
     const [guidB, idB] = b;
     if (idA !== idB)
       return false;
-    for (let i = 0; i < 4; i++)
-      if (guidA[`data[${i}]`] !== guidB[`data[${i}]`])
+    for (let i2 = 0; i2 < 4; i2++)
+      if (guidA[`data[${i2}]`] !== guidB[`data[${i2}]`])
         return false;
     return true;
   }
@@ -12774,15 +12774,15 @@
   function cutSprite(image, sprite, rect, version, tightMesh) {
     const { textureRect: tr, settingsRaw } = rect;
     const size = scaledSize(rect, image.width, image.height);
-    const { x, y, width, height } = cutRect(tr, size.width, size.height);
-    let out = size.width === image.width && size.height === image.height ? crop(image, x, y, width, height) : resizeCrop(image, size.width, size.height, x, y, width, height);
+    const { x: x2, y, width, height } = cutRect(tr, size.width, size.height);
+    let out = size.width === image.width && size.height === image.height ? crop(image, x2, y, width, height) : resizeCrop(image, size.width, size.height, x2, y, width, height);
     if ((settingsRaw & 1) === 1)
       out = unpack(out, settingsRaw >> 2 & 15);
     if (tightMesh && (settingsRaw >> 1 & 1) === 0) {
       const mask = meshMask(sprite, rect, version, out.width, out.height);
-      for (let i = 0; i < mask.length; i++) {
-        if (mask[i] === 0 || out.data[i * 4 + 3] === 0)
-          out.data.fill(0, i * 4, i * 4 + 4);
+      for (let i2 = 0; i2 < mask.length; i2++) {
+        if (mask[i2] === 0 || out.data[i2 * 4 + 3] === 0)
+          out.data.fill(0, i2 * 4, i2 * 4 + 4);
       }
     }
     return flipRows(out);
@@ -12809,21 +12809,21 @@
     return scaled;
   }
   function cutRect(tr, textureWidth, textureHeight) {
-    const x = Math.floor(tr.x);
+    const x2 = Math.floor(tr.x);
     const y = Math.floor(tr.y);
     const right = Math.min(Math.ceil(f32(tr.x + tr.width)), textureWidth);
     const top = Math.min(Math.ceil(f32(tr.y + tr.height)), textureHeight);
-    const width = right - x;
+    const width = right - x2;
     const height = top - y;
-    if (!(x >= 0 && y >= 0 && width > 0 && height > 0)) {
+    if (!(x2 >= 0 && y >= 0 && width > 0 && height > 0)) {
       throw new CorruptError(`sprite textureRect (${tr.x}, ${tr.y}) ${tr.width} x ${tr.height} does not lie in its ${textureWidth} x ${textureHeight} texture`);
     }
-    return { x, y, width, height };
+    return { x: x2, y, width, height };
   }
-  function crop(image, x, y, width, height) {
+  function crop(image, x2, y, width, height) {
     const data = new Uint8Array(width * height * 4);
     for (let row = 0; row < height; row++) {
-      const from = ((image.height - 1 - (y + row)) * image.width + x) * 4;
+      const from = ((image.height - 1 - (y + row)) * image.width + x2) * 4;
       data.set(image.data.subarray(from, from + width * 4), row * width * 4);
     }
     return { data, width, height };
@@ -12872,7 +12872,7 @@
     const dy = f32(f32(sprite.m_Rect.height * pivot.y) - rect.textureRectOffset.y);
     const mask = new Uint8Array(width * height);
     for (const triangle of meshTriangles(sprite, version)) {
-      const moved = triangle.map(([x, y]) => [f32(f32(x * scale) + dx), f32(f32(y * scale) + dy)]);
+      const moved = triangle.map(([x2, y]) => [f32(f32(x2 * scale) + dx), f32(f32(y * scale) + dy)]);
       fillTriangle(mask, width, height, moved);
     }
     return mask;
@@ -12882,8 +12882,8 @@
     const triangles = [];
     if (rd.vertices && rd.indices) {
       const { vertices, indices } = rd;
-      for (let i = 0; i + 2 < indices.length; i += 3) {
-        triangles.push([indices[i], indices[i + 1], indices[i + 2]].map((index) => {
+      for (let i2 = 0; i2 + 2 < indices.length; i2 += 3) {
+        triangles.push([indices[i2], indices[i2 + 1], indices[i2 + 2]].map((index) => {
           const vertex = vertices[index];
           if (!vertex)
             throw new CorruptError(`sprite mesh index ${index} is past its vertices`);
@@ -12973,7 +12973,7 @@
     }
     if (sum < 0)
       [b, c] = [c, b];
-    const ring = [a, b, c].map(([x, y]) => [x, snap(y)]);
+    const ring = [a, b, c].map(([x2, y]) => [x2, snap(y)]);
     const edges = scanEdges(ring);
     const xs = [a[0], b[0], c[0]];
     const ys = [a[1], b[1], c[1]];
@@ -12993,19 +12993,19 @@
         for (const edge of edges) {
           if (y < edge.y0 || y > edge.y1)
             continue;
-          const x = f32(f32(edge.p * y) + edge.q);
+          const x2 = f32(f32(edge.p * y) + edge.q);
           const times = y === edge.y0 ? edge.emit0 : y === edge.y1 ? edge.emit1 : 1;
           for (let t = 0; t < times; t++)
-            hits.push(x);
+            hits.push(x2);
         }
         hits.sort((m, n) => m - n);
         for (let h = 0; h + 1 < hits.length; h += 2) {
           addSpan(coverage, hits[h] - left, hits[h + 1] - left);
         }
       }
-      for (let i = 0; i < span; i++)
-        if (coverage[i] >= 0.5)
-          mask[row * width + left + i] = 1;
+      for (let i2 = 0; i2 < span; i2++)
+        if (coverage[i2] >= 0.5)
+          mask[row * width + left + i2] = 1;
     }
   }
   function addSpan(coverage, spanStart, spanEnd) {
@@ -13019,16 +13019,16 @@
     if (endX >= 0 && endX < coverage.length) {
       coverage[endX] = f32(coverage[endX] + f32(end - endX) / 8);
     }
-    for (let x = Math.max(startX + 1, 0); x < Math.min(endX, coverage.length); x++) {
-      coverage[x] = f32(coverage[x] + 0.125);
+    for (let x2 = Math.max(startX + 1, 0); x2 < Math.min(endX, coverage.length); x2++) {
+      coverage[x2] = f32(coverage[x2] + 0.125);
     }
   }
   function scanEdges(ring) {
     const n = ring.length;
-    const kind = ring.map(([x, y], i) => {
-      const [nx, ny] = ring[(i + 1) % n];
+    const kind = ring.map(([x2, y], i2) => {
+      const [nx, ny] = ring[(i2 + 1) % n];
       if (y === ny)
-        return x < nx ? 3 : 2;
+        return x2 < nx ? 3 : 2;
       return y < ny ? 1 : 0;
     });
     const EMITS = [
@@ -13039,21 +13039,21 @@
     ];
     const start = new Array(n).fill(0);
     const end = new Array(n).fill(0);
-    for (let i = 0; i < n; i++) {
-      const before = (i + n - 1) % n;
-      const [emitEnd, emitStart] = EMITS[kind[before]][kind[i]];
+    for (let i2 = 0; i2 < n; i2++) {
+      const before = (i2 + n - 1) % n;
+      const [emitEnd, emitStart] = EMITS[kind[before]][kind[i2]];
       end[before] = emitEnd;
-      start[i] = emitStart;
+      start[i2] = emitStart;
     }
     const edges = [];
-    for (let i = 0; i < n; i++) {
-      if (kind[i] >= 2)
+    for (let i2 = 0; i2 < n; i2++) {
+      if (kind[i2] >= 2)
         continue;
-      let from = ring[i];
-      let to = ring[(i + 1) % n];
-      let emit0 = start[i];
-      let emit1 = end[i];
-      if (kind[i] === 0)
+      let from = ring[i2];
+      let to = ring[(i2 + 1) % n];
+      let emit0 = start[i2];
+      let emit1 = end[i2];
+      if (kind[i2] === 0)
         [from, to, emit0, emit1] = [to, from, emit1, emit0];
       edges.push({ ...line(from, to), y0: from[1], y1: to[1], emit0, emit1 });
     }
@@ -13217,10 +13217,10 @@
         view2.setUint16(pos + 3, ~length & 65535, true);
         pos += 5;
         copyRows(out, pos, data, stride, from, length);
-        for (let i = pos, end = pos + length; i < end; ) {
-          const stop = Math.min(end, i + ADLER_NMAX);
-          for (; i < stop; i++) {
-            a += out[i];
+        for (let i2 = pos, end = pos + length; i2 < end; ) {
+          const stop = Math.min(end, i2 + ADLER_NMAX);
+          for (; i2 < stop; i2++) {
+            a += out[i2];
             b += a;
           }
           a %= ADLER_MOD;
@@ -13282,8 +13282,8 @@
   }
   function chunk(out, view2, at, type, length, fill) {
     view2.setUint32(at, length);
-    for (let i = 0; i < 4; i++)
-      out[at + 4 + i] = type.charCodeAt(i);
+    for (let i2 = 0; i2 < 4; i2++)
+      out[at + 4 + i2] = type.charCodeAt(i2);
     fill(at + 8);
     view2.setUint32(at + 8 + length, crc32(out, at + 4, at + 8 + length));
     return at + 12 + length;
@@ -13295,11 +13295,551 @@
     TextureFormat.ETC2_RGBA8Crunched
   ]);
 
+  // node_modules/fflate/esm/browser.js
+  var u8 = Uint8Array;
+  var u16 = Uint16Array;
+  var i32 = Int32Array;
+  var fleb = new u8([
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    0,
+    /* unused */
+    0,
+    0,
+    /* impossible */
+    0
+  ]);
+  var fdeb = new u8([
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8,
+    9,
+    9,
+    10,
+    10,
+    11,
+    11,
+    12,
+    12,
+    13,
+    13,
+    /* unused */
+    0,
+    0
+  ]);
+  var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+  var freb = function(eb, start) {
+    var b = new u16(31);
+    for (var i2 = 0; i2 < 31; ++i2) {
+      b[i2] = start += 1 << eb[i2 - 1];
+    }
+    var r = new i32(b[30]);
+    for (var i2 = 1; i2 < 30; ++i2) {
+      for (var j = b[i2]; j < b[i2 + 1]; ++j) {
+        r[j] = j - b[i2] << 5 | i2;
+      }
+    }
+    return { b, r };
+  };
+  var _a = freb(fleb, 2);
+  var fl = _a.b;
+  var revfl = _a.r;
+  fl[28] = 258, revfl[258] = 28;
+  var _b = freb(fdeb, 0);
+  var fd = _b.b;
+  var revfd = _b.r;
+  var rev = new u16(32768);
+  for (i = 0; i < 32768; ++i) {
+    x = (i & 43690) >> 1 | (i & 21845) << 1;
+    x = (x & 52428) >> 2 | (x & 13107) << 2;
+    x = (x & 61680) >> 4 | (x & 3855) << 4;
+    rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+  }
+  var x;
+  var i;
+  var hMap = (function(cd, mb, r) {
+    var s = cd.length;
+    var i2 = 0;
+    var l = new u16(mb);
+    for (; i2 < s; ++i2) {
+      if (cd[i2])
+        ++l[cd[i2] - 1];
+    }
+    var le = new u16(mb);
+    for (i2 = 1; i2 < mb; ++i2) {
+      le[i2] = le[i2 - 1] + l[i2 - 1] << 1;
+    }
+    var co;
+    if (r) {
+      co = new u16(1 << mb);
+      var rvb = 15 - mb;
+      for (i2 = 0; i2 < s; ++i2) {
+        if (cd[i2]) {
+          var sv = i2 << 4 | cd[i2];
+          var r_1 = mb - cd[i2];
+          var v = le[cd[i2] - 1]++ << r_1;
+          for (var m = v | (1 << r_1) - 1; v <= m; ++v) {
+            co[rev[v] >> rvb] = sv;
+          }
+        }
+      }
+    } else {
+      co = new u16(s);
+      for (i2 = 0; i2 < s; ++i2) {
+        if (cd[i2]) {
+          co[i2] = rev[le[cd[i2] - 1]++] >> 15 - cd[i2];
+        }
+      }
+    }
+    return co;
+  });
+  var flt = new u8(288);
+  for (i = 0; i < 144; ++i)
+    flt[i] = 8;
+  var i;
+  for (i = 144; i < 256; ++i)
+    flt[i] = 9;
+  var i;
+  for (i = 256; i < 280; ++i)
+    flt[i] = 7;
+  var i;
+  for (i = 280; i < 288; ++i)
+    flt[i] = 8;
+  var i;
+  var fdt = new u8(32);
+  for (i = 0; i < 32; ++i)
+    fdt[i] = 5;
+  var i;
+  var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+  var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
+  var max = function(a) {
+    var m = a[0];
+    for (var i2 = 1; i2 < a.length; ++i2) {
+      if (a[i2] > m)
+        m = a[i2];
+    }
+    return m;
+  };
+  var bits = function(d, p, m) {
+    var o = p / 8 | 0;
+    return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+  };
+  var bits16 = function(d, p) {
+    var o = p / 8 | 0;
+    return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+  };
+  var shft = function(p) {
+    return (p + 7) / 8 | 0;
+  };
+  var slc = function(v, s, e) {
+    if (s == null || s < 0)
+      s = 0;
+    if (e == null || e > v.length)
+      e = v.length;
+    return new u8(v.subarray(s, e));
+  };
+  var ec = [
+    "unexpected EOF",
+    "invalid block type",
+    "invalid length/literal",
+    "invalid distance",
+    "stream finished",
+    "no stream handler",
+    ,
+    // determined by compression function
+    "no callback",
+    "invalid UTF-8 data",
+    "extra field too long",
+    "date not in range 1980-2099",
+    "filename too long",
+    "stream finishing",
+    "invalid zip data"
+    // determined by unknown compression method
+  ];
+  var err = function(ind, msg, nt) {
+    var e = new Error(msg || ec[ind]);
+    e.code = ind;
+    if (Error.captureStackTrace)
+      Error.captureStackTrace(e, err);
+    if (!nt)
+      throw e;
+    return e;
+  };
+  var inflt = function(dat, st, buf, dict) {
+    var sl = dat.length, dl = dict ? dict.length : 0;
+    if (!sl || st.f && !st.l)
+      return buf || new u8(0);
+    var noBuf = !buf;
+    var resize = noBuf || st.i != 2;
+    var noSt = st.i;
+    if (noBuf)
+      buf = new u8(sl * 3);
+    var cbuf = function(l2) {
+      var bl = buf.length;
+      if (l2 > bl) {
+        var nbuf = new u8(Math.max(bl * 2, l2));
+        nbuf.set(buf);
+        buf = nbuf;
+      }
+    };
+    var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+    var tbts = sl * 8;
+    do {
+      if (!lm) {
+        final = bits(dat, pos, 1);
+        var type = bits(dat, pos + 1, 3);
+        pos += 3;
+        if (!type) {
+          var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
+          if (t > sl) {
+            if (noSt)
+              err(0);
+            break;
+          }
+          if (resize)
+            cbuf(bt + l);
+          buf.set(dat.subarray(s, t), bt);
+          st.b = bt += l, st.p = pos = t * 8, st.f = final;
+          continue;
+        } else if (type == 1)
+          lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
+        else if (type == 2) {
+          var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
+          var tl = hLit + bits(dat, pos + 5, 31) + 1;
+          pos += 14;
+          var ldt = new u8(tl);
+          var clt = new u8(19);
+          for (var i2 = 0; i2 < hcLen; ++i2) {
+            clt[clim[i2]] = bits(dat, pos + i2 * 3, 7);
+          }
+          pos += hcLen * 3;
+          var clb = max(clt), clbmsk = (1 << clb) - 1;
+          var clm = hMap(clt, clb, 1);
+          for (var i2 = 0; i2 < tl; ) {
+            var r = clm[bits(dat, pos, clbmsk)];
+            pos += r & 15;
+            var s = r >> 4;
+            if (s < 16) {
+              ldt[i2++] = s;
+            } else {
+              var c = 0, n = 0;
+              if (s == 16)
+                n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i2 - 1];
+              else if (s == 17)
+                n = 3 + bits(dat, pos, 7), pos += 3;
+              else if (s == 18)
+                n = 11 + bits(dat, pos, 127), pos += 7;
+              while (n--)
+                ldt[i2++] = c;
+            }
+          }
+          var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
+          lbt = max(lt);
+          dbt = max(dt);
+          lm = hMap(lt, lbt, 1);
+          dm = hMap(dt, dbt, 1);
+        } else
+          err(1);
+        if (pos > tbts) {
+          if (noSt)
+            err(0);
+          break;
+        }
+      }
+      if (resize)
+        cbuf(bt + 131072);
+      var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
+      var lpos = pos;
+      for (; ; lpos = pos) {
+        var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
+        pos += c & 15;
+        if (pos > tbts) {
+          if (noSt)
+            err(0);
+          break;
+        }
+        if (!c)
+          err(2);
+        if (sym < 256)
+          buf[bt++] = sym;
+        else if (sym == 256) {
+          lpos = pos, lm = null;
+          break;
+        } else {
+          var add = sym - 254;
+          if (sym > 264) {
+            var i2 = sym - 257, b = fleb[i2];
+            add = bits(dat, pos, (1 << b) - 1) + fl[i2];
+            pos += b;
+          }
+          var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
+          if (!d)
+            err(3);
+          pos += d & 15;
+          var dt = fd[dsym];
+          if (dsym > 3) {
+            var b = fdeb[dsym];
+            dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
+          }
+          if (pos > tbts) {
+            if (noSt)
+              err(0);
+            break;
+          }
+          if (resize)
+            cbuf(bt + 131072);
+          var end = bt + add;
+          if (bt < dt) {
+            var shift = dl - dt, dend = Math.min(dt, end);
+            if (shift + bt < 0)
+              err(3);
+            for (; bt < dend; ++bt)
+              buf[bt] = dict[shift + bt];
+          }
+          for (; bt < end; ++bt)
+            buf[bt] = buf[bt - dt];
+        }
+      }
+      st.l = lm, st.p = lpos, st.b = bt, st.f = final;
+      if (lm)
+        final = 1, st.m = lbt, st.d = dm, st.n = dbt;
+    } while (!final);
+    return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
+  };
+  var et = /* @__PURE__ */ new u8(0);
+  var b2 = function(d, b) {
+    return d[b] | d[b + 1] << 8;
+  };
+  var b4 = function(d, b) {
+    return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
+  };
+  var b8 = function(d, b) {
+    return b4(d, b) + b4(d, b + 4) * 4294967296;
+  };
+  function inflateSync(data, opts) {
+    return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
+  }
+  var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
+  var tds = 0;
+  try {
+    td.decode(et, { stream: true });
+    tds = 1;
+  } catch (e) {
+  }
+  var dutf8 = function(d) {
+    for (var r = "", i2 = 0; ; ) {
+      var c = d[i2++];
+      var eb = (c > 127) + (c > 223) + (c > 239);
+      if (i2 + eb > d.length)
+        return { s: r, r: slc(d, i2 - 1) };
+      if (!eb)
+        r += String.fromCharCode(c);
+      else if (eb == 3) {
+        c = ((c & 15) << 18 | (d[i2++] & 63) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+      } else if (eb & 1)
+        r += String.fromCharCode((c & 31) << 6 | d[i2++] & 63);
+      else
+        r += String.fromCharCode((c & 15) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63);
+    }
+  };
+  function strFromU8(dat, latin1) {
+    if (latin1) {
+      var r = "";
+      for (var i2 = 0; i2 < dat.length; i2 += 16384)
+        r += String.fromCharCode.apply(null, dat.subarray(i2, i2 + 16384));
+      return r;
+    } else if (td) {
+      return td.decode(dat);
+    } else {
+      var _a2 = dutf8(dat), s = _a2.s, r = _a2.r;
+      if (r.length)
+        err(8);
+      return s;
+    }
+  }
+  var slzh = function(d, b) {
+    return b + 30 + b2(d, b + 26) + b2(d, b + 28);
+  };
+  var zh = function(d, b, z) {
+    var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl;
+    var _a2 = z64hs(d, es, efl, z, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a2[0], su = _a2[1], off = _a2[2];
+    return [b2(d, b + 10), sc, su, fn, es + efl + b2(d, b + 32), off];
+  };
+  var z64hs = function(d, b, l, z, sc, su, off) {
+    var nsc = sc == 4294967295, nsu = su == 4294967295, noff = off == 4294967295, e = b + l;
+    var nf = nsc + nsu + noff;
+    if (z && nf) {
+      for (; b + 4 < e; b += 4 + b2(d, b + 2)) {
+        if (b2(d, b) == 1) {
+          return [
+            nsc ? b8(d, b + 4 + 8 * nsu) : sc,
+            nsu ? b8(d, b + 4) : su,
+            noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
+            1
+          ];
+        }
+      }
+      if (z < 2)
+        err(13);
+    }
+    return [sc, su, off, 0];
+  };
+  function unzipSync(data, opts) {
+    var files = {};
+    var e = data.length - 22;
+    for (; b4(data, e) != 101010256; --e) {
+      if (!e || data.length - e > 65558)
+        err(13);
+    }
+    ;
+    var c = b2(data, e + 8);
+    if (!c)
+      return {};
+    var o = b4(data, e + 16);
+    var z = b4(data, e - 20) == 117853008;
+    if (z) {
+      var ze = b4(data, e - 12);
+      z = b4(data, ze) == 101075792;
+      if (z) {
+        c = b4(data, ze + 32);
+        o = b4(data, ze + 48);
+      }
+    }
+    var fltr = opts && opts.filter;
+    for (var i2 = 0; i2 < c; ++i2) {
+      var _a2 = zh(data, o, z), c_2 = _a2[0], sc = _a2[1], su = _a2[2], fn = _a2[3], no = _a2[4], off = _a2[5], b = slzh(data, off);
+      o = no;
+      if (!fltr || fltr({
+        name: fn,
+        size: sc,
+        originalSize: su,
+        compression: c_2
+      })) {
+        if (!c_2)
+          files[fn] = slc(data, b, b + sc);
+        else if (c_2 == 8)
+          files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
+        else
+          err(14, "unknown compression type " + c_2);
+      }
+    }
+    return files;
+  }
+
   // sw-src.js
   var GH_RAW = "https://raw.githubusercontent.com/1gn0t0/4553T5/gh-pages/assets";
   var VOICE_CDN = "https://dntgnyxcho2sk.cloudfront.net/asset_bundles/DirectDownloadBundles";
+  var VOICE_PACK_BASE = "https://raw.githubusercontent.com/1gn0t0/V01C35/gh-pages/voices";
+  var voicePacks = /* @__PURE__ */ new Map();
+  var voicePackPending = /* @__PURE__ */ new Map();
+  function voicePackCandidates(name) {
+    const m = /^(.+?)_\d{4}(?:_\d{2})?(?:_[b-z])?(_r18|_u17|_r18b)?$/.exec(name);
+    if (!m) return [];
+    const base = m[1] + (m[2] || "");
+    const out = [base];
+    const parts = base.split("_");
+    for (let i2 = 0; i2 < parts.length - 1; i2++) {
+      if (/^\d/.test(parts[i2])) {
+        const head = parts[0].startsWith("chr") ? "chr" : parts[0];
+        const cand = [head].concat(parts.slice(i2)).join("_");
+        if (!out.includes(cand)) out.push(cand);
+        break;
+      }
+    }
+    const vm = /^(.*?)_[1-4](_r18|_u17|_r18b)?$/.exec(base);
+    if (vm) {
+      const shared = vm[1] + (vm[2] || "");
+      if (!out.includes(shared)) out.push(shared);
+    }
+    return out;
+  }
+  async function getVoicePack(scene) {
+    if (voicePacks.has(scene)) return voicePacks.get(scene);
+    if (voicePackPending.has(scene)) return voicePackPending.get(scene);
+    const job = (async () => {
+      try {
+        const url = VOICE_PACK_BASE + "/" + scene + "_voices.zip";
+        const r = await fetch(url, { cache: "force-cache" });
+        if (!r.ok) return null;
+        const files = unzipSync(new Uint8Array(await r.arrayBuffer()));
+        const pack = /* @__PURE__ */ new Map();
+        for (const [path, data] of Object.entries(files)) {
+          if (path.endsWith(".ogg")) pack.set(path.split("/").pop().replace(/\.ogg$/, ""), data);
+        }
+        voicePacks.set(scene, pack);
+        return pack;
+      } catch (e) {
+        return null;
+      } finally {
+        voicePackPending.delete(scene);
+      }
+    })();
+    voicePackPending.set(scene, job);
+    return job;
+  }
+  async function resolveVoiceFromPack(name) {
+    for (const scene of voicePackCandidates(name)) {
+      const pack = await getVoicePack(scene);
+      if (pack && pack.has(name)) {
+        const data = pack.get(name);
+        return new Response(data, {
+          status: 200,
+          headers: {
+            "Content-Type": "audio/ogg",
+            "Cache-Control": "public, max-age=86400"
+          }
+        });
+      }
+    }
+    return null;
+  }
   async function resolveVoice(name) {
     if (!/^[A-Za-z0-9_.\-]+$/.test(name)) return null;
+    const fromPack = await resolveVoiceFromPack(name);
+    if (fromPack) return fromPack;
     const folder = name.replace(/_\d{4}(?:_\d{2})?(?:_r18|_u17|_r18b|_r18_)?$/, "") || name;
     const sub = name.includes("_r18") ? "Voice_r18" : "Voice";
     const urls = [];
@@ -13404,7 +13944,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "43cc8e5c6556";
+  var SW_STAMP = "27f0d64bcc42";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -13422,9 +13962,9 @@
     add(stem);
     add(stem.replace(/\.[^.]+$/, ""));
     if (stem.includes("_assets_")) {
-      const i = stem.indexOf("_assets_");
-      const fam = stem.slice(0, i);
-      let rest = stem.slice(i + 8);
+      const i2 = stem.indexOf("_assets_");
+      const fam = stem.slice(0, i2);
+      let rest = stem.slice(i2 + 8);
       add(rest);
       add(rest.replace(/\.[^.]+$/, ""));
       if (rest.startsWith(fam + "_")) rest = rest.slice(fam.length + 1);
@@ -13464,10 +14004,10 @@
         const stem = b.replace(/_[0-9a-f]{32}\.bundle$/i, "").toLowerCase();
         const lk = logicalKey(stem);
         if (exact && [probe, probe + ".png", probe + ".ogg", probe + ".prefab"].includes(lk)) score += 16;
-        for (let i = 0; i < fams.length; i++) {
-          const f2 = fams[i];
+        for (let i2 = 0; i2 < fams.length; i2++) {
+          const f2 = fams[i2];
           if (b.startsWith(f2 + "_") || b.includes("_" + f2 + "_")) {
-            score += Math.max(2, 14 - 3 * i);
+            score += Math.max(2, 14 - 3 * i2);
             break;
           }
         }
@@ -13658,8 +14198,8 @@
             result: { available: true, code, urls: [], missing: {}, static: false }
           });
           ctrl.close();
-        } catch (err) {
-          emit({ event: "error", error: String(err?.message || err) });
+        } catch (err2) {
+          emit({ event: "error", error: String(err2?.message || err2) });
           ctrl.close();
         }
       }
@@ -13679,7 +14219,7 @@
       e.respondWith((async () => {
         try {
           return await preloadStream(decodeURIComponent(pm[1]));
-        } catch (err) {
+        } catch (err2) {
           const enc = new TextEncoder();
           const body = "data: " + JSON.stringify({
             event: "done",
@@ -13742,7 +14282,7 @@
     try {
       kind = decodeURIComponent(m[1]);
       name = decodeURIComponent(m[2]);
-    } catch (err) {
+    } catch (err2) {
       return;
     }
     e.respondWith(resolve(kind, name));
