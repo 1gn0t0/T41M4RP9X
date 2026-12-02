@@ -1,0 +1,298 @@
+/* Fuente real del APK: todos los UILabel del StoryPopup usan mTrueTypeFont=KOR. */
+@font-face {
+  font-family: "RPGXJPN";
+  src: url("/rpgx/data/ui/RPGXJPN.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "RPGX";
+  src: url("/rpgx/data/ui/RPGXFont.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --bg: #0e1014; --panel: #171a21; --panel2: #1e222b; --line: #2b3140;
+  --text: #e7ebf2; --muted: #8d97a8; --accent: #5dcaa5; --blue: #85b7eb; --amber: #efc27a;
+  /* NGUI UILabel: mEffectStyle=3 (Outline8), mEffectColor=negro, distancia 2px */
+  --ngui-outline: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000,
+    2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 13px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", Meiryo, sans-serif; }
+button, input { font: inherit; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--blue); }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+.app { max-width: 1760px; margin: 0 auto; padding: 18px 20px 28px; }
+
+.topbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+.mark { width: 10px; height: 30px; border-radius: 3px; background: var(--accent); }
+.brand h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.brand p { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+.loader { display: flex; gap: 8px; flex: 1; min-width: 320px; max-width: 560px; }
+.loader input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  font-family: ui-monospace, Consolas, monospace; outline: none; }
+.loader input:focus { border-color: var(--accent); }
+button { padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel2); color: var(--text); cursor: pointer; transition: .15s; }
+button:hover { border-color: var(--muted); }
+button.primary { background: #14483b; border-color: #1d6a55; color: #c8f3e2; }
+button.primary:hover { background: #1a5c4b; }
+button.toggle.on { background: #14483b; border-color: var(--accent); color: #c8f3e2; }
+.examples { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.examples button { padding: 3px 8px; font: 11px ui-monospace, Consolas, monospace; border-radius: 6px; }
+.topstats { font-size: 11px; color: var(--muted); text-align: right; }
+.editor-link { font-size: 11px; color: var(--accent); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; white-space: nowrap; }
+.editor-link:hover { border-color: var(--accent); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
+.layout.no-side { grid-template-columns: 1fr; }
+@media (max-width: 1180px) { .layout { grid-template-columns: 1fr; } }
+
+.stage-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: 12px; border: 1px solid var(--line); background: #05070a; }
+.stage { position: absolute; top: 0; left: 0; width: 1280px; height: 720px;
+  transform-origin: top left; overflow: hidden; background: #000; cursor: pointer; user-select: none; }
+.layer { position: absolute; inset: 0; }
+.checker { background: #000; }
+img.bg { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
+img.bg.show { opacity: 1; }
+/* Cada capa EV se coloca con la geometria exacta del prefab (x/y/w/h/depth),
+   no centrada ni reescalada por object-fit. */
+#cg img { position: absolute; max-width: none; max-height: none; transition: opacity .35s ease; }
+#cg img.blurred { filter: blur(26px) brightness(.7); }
+.cgband { position: absolute; top: 0; height: 100%; background: #000; z-index: 79; }
+.cgband.left { left: 0; } .cgband.right { right: 0; }
+#spine img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#spine canvas.spine-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* ShowStillBand: el area visible del EV animado es 960x720 centrada. */
+.spineband { position: absolute; top: 0; height: 100%; background: #000; z-index: 210; }
+.spineband.left { left: 0; } .spineband.right { right: 0; }
+#spine .spine-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 15px; background: radial-gradient(circle at 50% 50%,#1b2630,#05070a 75%); }
+#spine .spine-placeholder.err { color: #ef9a9a; }
+
+/* Los actores NO crean contexto de apilamiento: cada .actor lleva su z-index real. */
+#actors { pointer-events: none; }
+#actors .actor { position: absolute; top: 50%; width: 0; height: 0; }
+#actors .actor img { position: absolute; max-width: none; }
+/* Un unico buffer por personaje, igual que el mesh de UIPanel en NGUI. */
+#actors .actor .actor-canvas { position: absolute; left: -640px; top: -360px;
+  width: 1280px; height: 720px; max-width: none; pointer-events: none; }
+
+/* UI: todos los elementos se posicionan con la geometria del prefab del APK. */
+.ui { pointer-events: none; }
+.ui.hidden-ui { opacity: 0; }
+.ui-el { position: absolute; }
+.ui-el.label { pointer-events: none; white-space: pre-wrap; }
+#textBG { background-repeat: no-repeat; }
+#namePlateBG { background-size: 100% 100%; background-repeat: no-repeat; }
+#namePlate { display: flex; align-items: center; justify-content: center;
+  transform: translateY(-5px);
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 24px; font-weight: 400; color: #fff; text-shadow: var(--ngui-outline); }
+#message { transform: translateY(-6px);
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 24px; line-height: 34px; letter-spacing: 1px;
+  color: #fff; text-shadow: var(--ngui-outline); }
+#nextIcon { animation: bob 1s ease-in-out infinite; }
+#autoIcon { animation: bob 1.3s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+#seekUnit { pointer-events: auto; }
+#seekBG, #seekFG { background-size: 100% 100%; background-repeat: no-repeat; }
+#seekFG { transform-origin: left center; }
+#seekThumb { background-size: 100% 100%; background-repeat: no-repeat; }
+#seekHit { cursor: pointer; background: transparent; }
+#thumbnail { pointer-events: none; }
+#thumbnail .label { color: #eef4ff; text-shadow: 0 1px 2px #000; }
+.iconbtn { pointer-events: auto; border: 0; padding: 0; background-color: transparent;
+  background-repeat: no-repeat; background-size: 100% 100%; border-radius: 0; }
+.iconbtn:hover { filter: brightness(1.25); }
+.iconbtn.on { filter: brightness(1.35) drop-shadow(0 0 5px rgba(93,202,165,.8)); }
+#menuStrip { background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+.offboard { border: 0; background: transparent; cursor: pointer; z-index: 121; }
+
+/* Posiciones medidas sobre la captura real 214_2_select.png: barras de
+   793x67 (el azul ocupa 780x55) con la primera a y=106 y 108 px de salto. */
+.choices { display: none; align-items: center; justify-content: flex-start;
+  flex-direction: column; gap: 41px; padding-top: 106px; }
+.choices.on { display: flex; }
+.choices button { pointer-events: auto; border: 0; padding: 0; background-color: transparent;
+  background-repeat: no-repeat; background-size: 100% 100%; color: #fff;
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 22px; font-weight: 700; width: 793px; height: 67px;
+  text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px 1px 0 #000,
+               1px -1px 0 #000, -1px -1px 0 #000, 0 3px 4px #000; }
+.popup { display: flex; align-items: center; justify-content: center; }
+.popup .card { pointer-events: auto; width: 620px; max-height: 560px; overflow: auto;
+  border-radius: 12px; border: 1px solid #3b4a5d; background: rgba(10,15,23,.96);
+  padding: 20px 24px; box-shadow: 0 20px 70px rgba(0,0,0,.75); }
+.popup h3 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+.popup .row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 12px; }
+.popup .row label { width: 150px; color: var(--muted); }
+.popup .row input[type=range] { flex: 1; }
+.popup .row input[type=checkbox] { width: 16px; height: 16px; }
+.popup .close { float: right; }
+.logline { border-bottom: 1px solid #242b36; padding: 8px 0; font-size: 13px; }
+.logline b { color: var(--blue); font-weight: 600; }
+.logline span { display: block; white-space: pre-wrap; color: #dfe6f0; }
+
+.transition { width: 1280px; height: 720px; pointer-events: none; }
+#menuLabel { display: flex; align-items: center; justify-content: center;
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 15px; font-weight: 400; color: #fff; text-shadow: var(--ngui-outline); }
+#exitBtn { display: flex; align-items: center; justify-content: center;
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 22px; font-weight: 400; color: #fff; text-shadow: var(--ngui-outline); }
+#thumbName, #thumbMsg { font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  color: #fff; text-shadow: var(--ngui-outline); }
+#flashLayer { background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+#fadeLayer { background: #000; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.stage-notice { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 15px; pointer-events: none; z-index: 300; }
+
+/* Aviso de recursos fallidos durante la precarga (antes de reproducir). */
+.preload-warn { position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; background: rgba(0,0,0,.72); pointer-events: auto; }
+.preload-warn.hidden { display: none; }
+.preload-warn .pw-box { width: min(620px, 86%); max-height: 82%; overflow: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 20px; box-shadow: 0 12px 44px rgba(0,0,0,.6); }
+.pw-title { color: #ffcf6b; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.pw-summary { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.pw-list { margin: 0 0 14px; padding-left: 18px; color: var(--text); font-size: 12px;
+  line-height: 1.65; max-height: 190px; overflow: auto; }
+.pw-list li { word-break: break-all; }
+.pw-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.pw-btn { border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.pw-btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0d12; font-weight: 700; }
+.pw-btn:hover { filter: brightness(1.12); }
+
+/* ── Backlog estilo APK ───────────────────────────────────────────────
+   Se muestra sobre el stage de 1280x720: fondo casi negro, entradas con
+   el nombre sobre el dialogo, altavoz a la izquierda, scrollbar fina a
+   la derecha y el cuadro de textoActual "fantasma" abajo. */
+#logPopup {
+  background: rgba(0,0,0,.94);
+  display: block;
+  pointer-events: auto;
+  /* El backlog es modal: ningun clic, rueda o toque pasa a la escena. */
+  touch-action: none;
+}
+#logPopup * { pointer-events: auto; }
+/* El bloqueo de clics lo hace el listener de captura en app.js.  No se
+   anade ningun pseudo-elemento: tapaba los iconos de voz del backlog. */
+#logPopup .lg-close {
+  position: absolute; top: 26px; right: 34px;
+  width: 52px; height: 52px; z-index: 3;
+  border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+  background: #e8e8e8;                /* circulo plano, sin sprite/flecha */
+  box-shadow: 0 2px 10px rgba(0,0,0,.8);
+}
+#logPopup .lg-close::after {
+  content: '✕'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 26px/1 system-ui, sans-serif; color: #2a2a2a;
+}
+#logPopup .lg-wrap {
+  position: absolute; top: 18px; bottom: 158px; left: 0; right: 0;
+  display: flex; justify-content: center;
+}
+#logPopup .lg-list {
+  width: 830px; height: 100%; overflow-y: auto; overflow-x: hidden;
+  padding: 24px 36px 40px 18px;
+  scrollbar-width: thin; scrollbar-color: #cfcfcf #1a1a1a;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+}
+#logPopup .lg-list::-webkit-scrollbar { width: 7px; }
+#logPopup .lg-list::-webkit-scrollbar-track { background: #1a1a1a; }
+#logPopup .lg-list::-webkit-scrollbar-thumb { background: #d8d8d8; border-radius: 4px; }
+#logPopup .lg-entry {
+  position: relative; display: flex; gap: 16px;
+  padding: 0 0 34px; cursor: pointer;
+}
+#logPopup .lg-entry:hover .lg-text { color: #fff; }
+#logPopup .lg-voice {
+  flex: 0 0 38px; width: 38px; height: 38px; margin-top: 4px;
+  border-radius: 50%; background: rgba(255,255,255,.14);
+  color: rgba(255,255,255,.9);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .15s, transform .15s;
+}
+#logPopup .lg-voice:hover { background: rgba(112,214,176,.28); transform: scale(1.08); }
+#logPopup .lg-voice svg { display: block; }
+#logPopup .lg-voice.lg-empty { background: none; }
+#logPopup .lg-body { flex: 1; min-width: 0; }
+#logPopup .lg-name {
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 17px; color: #f2f2f2; margin-bottom: 6px;
+  text-shadow: 0 1px 2px #000;
+}
+#logPopup .lg-text {
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 20px; line-height: 1.55; color: #e6e6e6;
+  text-shadow: var(--ngui-outline);
+}
+#logPopup .lg-line { display: block; }
+#logPopup .lg-empty { color: var(--muted); font-size: 15px; text-align: center; padding-top: 60px; }
+#logPopup .lg-ghost {
+  position: absolute; left: 232px; right: 232px; bottom: 16px; height: 132px;
+  opacity: .38; pointer-events: none; overflow: hidden;
+}
+#logPopup .lg-ghost-name {
+  width: 430px; margin: 0 auto 4px; height: 30px;
+  border-radius: 16px; border: 1px solid #b9b9b9;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "RPGXJPN", "RPGX", sans-serif; font-size: 16px; color: #fff;
+}
+#logPopup .lg-ghost-text {
+  font-family: "RPGXJPN", "RPGX", "Noto Sans JP", sans-serif;
+  font-size: 21px; line-height: 1.5; color: #fff;
+  text-shadow: var(--ngui-outline);
+}
+#logPopup .lg-ghost-mark {
+  position: absolute; right: 24px; bottom: 14px;
+  font-size: 30px; color: #cfcfcf;
+}
+/* El temblor ya no es una animacion CSS del stage: lo aplica el interprete
+   como un DOShakeAnchorPos de DOTween sobre las capas de escena (kEffectList),
+   con direccion, volumen, vibrato=10, randomness=90 y fadeOut. */
+
+.controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.controls .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.controls .spacer { flex: 1; }
+.check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.progress { height: 4px; border-radius: 3px; background: var(--panel2); margin-top: 10px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+.side { display: flex; flex-direction: column; gap: 14px; }
+.panel { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline;
+  padding: 10px 13px; border-bottom: 1px solid var(--line); background: var(--panel2); }
+.panel-head h2 { margin: 0; font-size: 12px; font-weight: 600; }
+.panel-head span { font-size: 11px; }
+.timeline { height: 270px; overflow: auto; font: 11px/1.6 ui-monospace, Consolas, monospace; }
+.timeline .row { padding: 2px 12px; color: #7d8798; white-space: pre; border-left: 2px solid transparent; }
+.timeline .row.comment { color: #545e70; }
+.timeline .row.tag { color: #a9c9ee; }
+.timeline .row.text { color: #c3cbd8; }
+.timeline .row.current { background: #1e3a35; border-left-color: var(--accent); color: #e6fff5; }
+.actorlist, .assetlist { max-height: 200px; overflow: auto; padding: 8px 12px; }
+.actorlist .item { padding: 4px 0; border-bottom: 1px solid #222733; font-size: 11px; }
+.actorlist .k { color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
+.actorlist .v { color: var(--muted); }
+.assetlist .item { padding: 5px 0; border-bottom: 1px solid #222733; font-size: 11px; }
+.assetlist .k { color: var(--accent); }
+.assetlist .v { color: var(--muted); word-break: break-all; font-family: ui-monospace, Consolas, monospace; }
+.assetlist .none, .actorlist .none { color: var(--muted); font-style: italic; }
+.notes ul { margin: 0; padding: 10px 14px 14px 28px; color: var(--muted); font-size: 11.5px; }
+.notes li { margin-bottom: 5px; }
+.notes b { color: var(--text); font-weight: 600; }

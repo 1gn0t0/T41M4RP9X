@@ -1,0 +1,255 @@
+{
+ "Customize_bgm_seek_point": {
+  "file": "data/ui/Customize_bgm_seek_point.png",
+  "w": 23,
+  "h": 23,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_choices_base": {
+  "file": "data/ui/Scene_choices_base.png",
+  "w": 793,
+  "h": 67,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_base": {
+  "file": "data/ui/Scene_menu_base.png",
+  "w": 44,
+  "h": 527,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_auto_off_s": {
+  "file": "data/ui/Scene_menu_btn_auto_off_s.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_auto_s_on": {
+  "file": "data/ui/Scene_menu_btn_auto_s_on.png",
+  "w": 59,
+  "h": 59,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_close": {
+  "file": "data/ui/Scene_menu_btn_close.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_exit_s": {
+  "file": "data/ui/Scene_menu_btn_exit_s.png",
+  "w": 90,
+  "h": 40,
+  "border": [
+   0,
+   24,
+   0,
+   24
+  ]
+ },
+ "Scene_menu_btn_hide_s": {
+  "file": "data/ui/Scene_menu_btn_hide_s.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_log_s": {
+  "file": "data/ui/Scene_menu_btn_log_s.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_open_s": {
+  "file": "data/ui/Scene_menu_btn_open_s.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_setting_s": {
+  "file": "data/ui/Scene_menu_btn_setting_s.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_skip_s": {
+  "file": "data/ui/Scene_menu_btn_skip_s.png",
+  "w": 59,
+  "h": 58,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_menu_btn_skip_s_on": {
+  "file": "data/ui/Scene_menu_btn_skip_s_on.png",
+  "w": 62,
+  "h": 59,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_name_frm_s": {
+  "file": "data/ui/Scene_name_frm_s.png",
+  "w": 60,
+  "h": 48,
+  "border": [
+   0,
+   30,
+   0,
+   30
+  ]
+ },
+ "Scene_seekbar_scroll_base": {
+  "file": "data/ui/Scene_seekbar_scroll_base.png",
+  "w": 24,
+  "h": 13,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_seekbar_scroll_gauge": {
+  "file": "data/ui/Scene_seekbar_scroll_gauge.png",
+  "w": 8,
+  "h": 5,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_seekbar_scroll_point_01": {
+  "file": "data/ui/Scene_seekbar_scroll_point_01.png",
+  "w": 23,
+  "h": 23,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_text_base_s": {
+  "file": "data/ui/Scene_text_base_s.png",
+  "w": 568,
+  "h": 176,
+  "border": [
+   0,
+   32,
+   0,
+   512
+  ]
+ },
+ "Scene_text_icon_edn1": {
+  "file": "data/ui/Scene_text_icon_edn1.png",
+  "w": 40,
+  "h": 65,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_text_icon_edn2": {
+  "file": "data/ui/Scene_text_icon_edn2.png",
+  "w": 40,
+  "h": 65,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_text_icon_edn3_eff": {
+  "file": "data/ui/Scene_text_icon_edn3_eff.png",
+  "w": 65,
+  "h": 24,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "Scene_text_icon_edn4_eff": {
+  "file": "data/ui/Scene_text_icon_edn4_eff.png",
+  "w": 12,
+  "h": 12,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "white_box": {
+  "file": "data/ui/white_box.png",
+  "w": 30,
+  "h": 30,
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ]
+ }
+}

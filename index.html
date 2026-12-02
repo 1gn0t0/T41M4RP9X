@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor de escenas ADV · RPGX</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body class="viewer-home">
+<div id="stageWrap" class="stage-wrap">
+  <div id="stage" class="stage">
+    <div class="layer checker" style="z-index:0"></div>
+    <img id="bg" class="layer bg" alt="" style="z-index:1">
+    <div id="cg" class="layer" style="z-index:50"></div>
+    <div id="spine" class="layer" style="z-index:55"></div>
+    <div id="actors" class="layer"></div>
+    <canvas id="transitionLayer" class="layer transition" width="320" height="180" style="z-index:61"></canvas>
+
+    <div id="uiLayer" class="layer ui" style="z-index:71">
+      <div id="textBG" class="ui-el"></div>
+      <div id="namePlateBG" class="ui-el"></div>
+      <div id="namePlate" class="ui-el label"></div>
+      <div id="message" class="ui-el label"></div>
+      <img id="nextIcon" class="ui-el" alt="">
+      <img id="autoIcon" class="ui-el hidden" alt="">
+      <div id="seekUnit" class="ui-el">
+        <div id="seekBG" class="ui-el"></div>
+        <div id="seekFG" class="ui-el"></div>
+        <div id="seekThumb" class="ui-el"></div>
+        <div id="seekHit" class="ui-el"></div>
+      </div>
+      <div id="thumbnail" class="ui-el hidden">
+        <div id="thumbBG" class="ui-el"></div>
+        <div id="thumbName" class="ui-el label"></div>
+        <div id="thumbMsg" class="ui-el label"></div>
+      </div>
+      <button id="exitBtn" class="ui-el iconbtn" title="Salir"></button>
+      <div id="menuStrip" class="ui-el"></div>
+      <button id="btnOption" class="ui-el iconbtn" title="Opciones"></button>
+      <button id="btnLog" class="ui-el iconbtn" title="Historial"></button>
+      <button id="btnAuto" class="ui-el iconbtn" title="Auto"></button>
+      <button id="btnSkip" class="ui-el iconbtn" title="Skip"></button>
+      <button id="btnHide" class="ui-el iconbtn" title="Ocultar UI"></button>
+      <button id="menuToggle" class="ui-el iconbtn" title="Mostrar/ocultar menú"></button>
+      <div id="menuLabel" class="ui-el label">MENU</div>
+    </div>
+
+    <button id="offUIBoard" class="layer offboard hidden" title="Mostrar UI"></button>
+    <div id="choiceLayer" class="layer choices" style="z-index:130"></div>
+    <div id="optionsPanel" class="layer popup hidden" style="z-index:140"></div>
+    <div id="logPopup" class="layer popup hidden" style="z-index:150"></div>
+    <div id="flashLayer" class="layer overlay" style="z-index:205"></div>
+    <div id="fadeLayer" class="layer overlay" style="z-index:210"></div>
+
+    <div id="preloadWarn" class="preload-warn hidden" style="z-index:400">
+      <div class="pw-box">
+        <div class="pw-title">⚠ Algunos recursos no están disponibles</div>
+        <div id="pwSummary" class="pw-summary"></div>
+        <ul id="pwList" class="pw-list"></ul>
+        <div class="pw-actions">
+          <button id="pwCancel" class="pw-btn">Cancelar</button>
+          <button id="pwPlay" class="pw-btn primary">Reproducir de todos modos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interfaz de inicio DENTRO del canvas de 1280x720: menu, rejilla y
+         carga se dibujan con el mismo motor que la escena. -->
+    <canvas id="homeCanvas" width="1280" height="720"
+            class="layer home-canvas" style="z-index:500"></canvas>
+  </div>
+</div>
+
+<audio id="bgmAudio" loop></audio>
+<script src="static-api.js"></script>
+<script src="spine.js"></script>
+<script src="app.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+/* Generado por export_static.py: adapta el visor a un hosting sin servidor. */
+(function () {
+  var M = {"/api/status": "/rpgx/data/api/status.json", "/api/status?q=c001": "/rpgx/data/api/status.json", "/api/status?q=_r18": "/rpgx/data/api/status.json", "/api/ui": "/rpgx/data/api/ui.json", "/api/ui?q=c001": "/rpgx/data/api/ui.json", "/api/ui?q=_r18": "/rpgx/data/api/ui.json"};
+  var BASE = "/rpgx/";
+  window.__BASE__ = BASE;
+  window.__BROWSER_ASSETS__ = true;
+  var origFetch = window.fetch.bind(window);
+  function mapped(u) {
+    var s = String(u);
+    if (M[s]) return M[s];
+    // Normaliza /api/x?a=1&b=2 y variantes de codificacion.
+    try {
+      var p = new URL(s, location.href);
+      // Las URLs relativas (data/scenes.json) se resuelven ya con BASE:
+      // quitarlo para que las comparaciones funcionen igual en root y en
+      // project site.
+      var path = p.pathname;
+      if (BASE && path.indexOf(BASE) === 0) path = '/' + path.slice(BASE.length);
+      var key = path + (p.search || '');
+      if (M[key]) return M[key];
+      if (path === '/api/release') return null;
+      if (path === '/api/preload_stream') return '__EMPTY_STREAM__';
+      // El orden Story ya viene generado: el "refresh" es un no-op.
+      if (path.indexOf('/api/story-order') === 0) {
+        return BASE + 'data/story_order.json';
+      }
+      if (path === '/api/preload') return '__EMPTY_PRELOAD__';
+      if (path === '/api/blobmeta') {
+        var kind = p.searchParams.get('kind') || '', name = p.searchParams.get('name') || '';
+        return BASE + 'data/static/blob/' + kind + '_' + name + '.json';
+      }
+      if (path === '/api/actor') {
+        return '__ACTOR_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
+      }
+      if (path === '/api/evlayers') {
+        return '__EV_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
+      }
+      if (path === '/api/blob') {
+        var kind = p.searchParams.get('kind') || '', name = p.searchParams.get('name') || '';
+        return BASE + '__bundle__/' + encodeURIComponent(kind) + '/' +
+               encodeURIComponent(name);
+      }
+      if (path === '/api/scene') {
+        var code = p.searchParams.get('code') || '';
+        return BASE + '__scene__/' + encodeURIComponent(code);
+      }
+      if (path === '/api/scenes') return BASE + '__scenes__';
+      if (path === '/data/scenes.json') return BASE + '__scenes__';
+    } catch (e) {}
+    // En GitHub Pages project site todo cuelga de /<repo>/.
+    if (BASE && s.charAt(0) === '/' && s.indexOf(BASE) !== 0) return BASE + s.slice(1);
+    return s;
+  }
+  window.fetch = function (u, o) {
+    var m = mapped(u);
+    if (m === null) return Promise.resolve(new Response('{"removed":0}', {
+      status: 200, headers: {'Content-Type': 'application/json'}}));
+    // Precarga vacia: los assets se resuelven bajo demanda en el SW.
+    if (m === '__EMPTY_PRELOAD__') {
+      return Promise.resolve(new Response(JSON.stringify({
+        available: false, urls: [], missing: {}, static: true}),
+        {status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
+    if (m === '__EMPTY_STREAM__') {
+      var body = 'data: ' + JSON.stringify({event: 'done', result: {
+        available: false, urls: [], missing: {}, static: true}}) + '\n\n';
+      return Promise.resolve(new Response(body, {
+        status: 200, headers: {'Content-Type': 'text/event-stream'}}));
+    }
+    // Manifiesto actor/ev sintetico: el SW resuelve el sprite por nombre.
+    if (m.indexOf('__ACTOR_MANIFEST__/') >= 0 || m.indexOf('__EV_MANIFEST__/') >= 0) {
+      var isActor = m.indexOf('__ACTOR_MANIFEST__/') >= 0;
+      var nm = decodeURIComponent(m.split('/').pop());
+      var base = nm.replace(/_r18$/, '').replace(/[a-z]$/, '');
+      var sprite = nm;
+      var layer = {sprite: sprite, x: 0, y: 0, w: 0, h: 0, depth: 0,
+                   url: BASE + '__bundle__/' + encodeURIComponent(isActor ? 'actor' : 'ev') +
+                        '/' + encodeURIComponent(sprite)};
+      var manifest = {image: nm, prefab: base, bundle: '', multi: 1,
+                      variants: Object.create(null)};
+      manifest.variants[nm] = [layer];
+      manifest.variants[base + 'a'] = [layer];
+      return Promise.resolve(new Response(JSON.stringify(manifest), {
+        status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
+    // blobmeta no tiene fichero propio: se responde con un JSON minimo.
+    if (m.indexOf('/data/static/blob/') >= 0 && m.endsWith('.json')) {
+      var parts = decodeURIComponent(m).split('/').pop().replace(/\.json$/, '').split('_');
+      return Promise.resolve(new Response(JSON.stringify({
+        available: true, kind: parts[0], name: parts.slice(1).join('_'),
+        type: 'audio/ogg', source: 'static'}),
+        {status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
+    // Sin cache del navegador: los recursos solo viven mientras dure la
+    // escena (releaseScene() suelta las referencias al terminar).
+    var opts = o || {};
+    if (opts.cache == null) opts = Object.assign({}, opts, {cache: 'no-store'});
+    return origFetch(m, opts);
+  };
+  window.__staticUrl = mapped;
+  if (navigator.sendBeacon) navigator.sendBeacon = function () { return true; };
+  // Resolutor de bundles en el navegador: solo se registra si el sitio
+  // incluye el service worker (export con --browser-assets).
+  if (window.__BROWSER_ASSETS__ && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register(BASE + 'bundle-sw.js', {scope: BASE})
+      .then(function (reg) {
+        // En la PRIMERA visita el SW aun no controla la pagina: recargar
+        // una sola vez para que las peticiones de assets pasen por el.
+        if (!navigator.serviceWorker.controller && !sessionStorage.getItem('__swReload')) {
+          sessionStorage.setItem('__swReload', '1');
+          var fired = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (fired) return; fired = true;
+            location.reload();
+          });
+          if (navigator.serviceWorker.controller) location.reload();
+        }
+      })
+      .catch(function () {});
+  }
+})();

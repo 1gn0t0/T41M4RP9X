@@ -1,0 +1,2009 @@
+{
+ "sprites": {
+  "Customize_bgm_seek_point": {
+   "file": "data/ui/Customize_bgm_seek_point.png",
+   "w": 23,
+   "h": 23,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_choices_base": {
+   "file": "data/ui/Scene_choices_base.png",
+   "w": 793,
+   "h": 67,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_base": {
+   "file": "data/ui/Scene_menu_base.png",
+   "w": 44,
+   "h": 527,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_auto_off_s": {
+   "file": "data/ui/Scene_menu_btn_auto_off_s.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_auto_s_on": {
+   "file": "data/ui/Scene_menu_btn_auto_s_on.png",
+   "w": 59,
+   "h": 59,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_close": {
+   "file": "data/ui/Scene_menu_btn_close.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_exit_s": {
+   "file": "data/ui/Scene_menu_btn_exit_s.png",
+   "w": 90,
+   "h": 40,
+   "border": [
+    0,
+    24,
+    0,
+    24
+   ]
+  },
+  "Scene_menu_btn_hide_s": {
+   "file": "data/ui/Scene_menu_btn_hide_s.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_log_s": {
+   "file": "data/ui/Scene_menu_btn_log_s.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_open_s": {
+   "file": "data/ui/Scene_menu_btn_open_s.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_setting_s": {
+   "file": "data/ui/Scene_menu_btn_setting_s.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_skip_s": {
+   "file": "data/ui/Scene_menu_btn_skip_s.png",
+   "w": 59,
+   "h": 58,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_menu_btn_skip_s_on": {
+   "file": "data/ui/Scene_menu_btn_skip_s_on.png",
+   "w": 62,
+   "h": 59,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_name_frm_s": {
+   "file": "data/ui/Scene_name_frm_s.png",
+   "w": 60,
+   "h": 48,
+   "border": [
+    0,
+    30,
+    0,
+    30
+   ]
+  },
+  "Scene_seekbar_scroll_base": {
+   "file": "data/ui/Scene_seekbar_scroll_base.png",
+   "w": 24,
+   "h": 13,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_seekbar_scroll_gauge": {
+   "file": "data/ui/Scene_seekbar_scroll_gauge.png",
+   "w": 8,
+   "h": 5,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_seekbar_scroll_point_01": {
+   "file": "data/ui/Scene_seekbar_scroll_point_01.png",
+   "w": 23,
+   "h": 23,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_text_base_s": {
+   "file": "data/ui/Scene_text_base_s.png",
+   "w": 568,
+   "h": 176,
+   "border": [
+    0,
+    32,
+    0,
+    512
+   ]
+  },
+  "Scene_text_icon_edn1": {
+   "file": "data/ui/Scene_text_icon_edn1.png",
+   "w": 40,
+   "h": 65,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_text_icon_edn2": {
+   "file": "data/ui/Scene_text_icon_edn2.png",
+   "w": 40,
+   "h": 65,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_text_icon_edn3_eff": {
+   "file": "data/ui/Scene_text_icon_edn3_eff.png",
+   "w": 65,
+   "h": 24,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Scene_text_icon_edn4_eff": {
+   "file": "data/ui/Scene_text_icon_edn4_eff.png",
+   "w": 12,
+   "h": 12,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "white_box": {
+   "file": "data/ui/white_box.png",
+   "w": 30,
+   "h": 30,
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ]
+  }
+ },
+ "layout": [
+  {
+   "path": "StoryPopup",
+   "name": "StoryPopup",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": null,
+   "h": null,
+   "depth": 10,
+   "pivot": null,
+   "text": null,
+   "fontSize": null,
+   "color": null,
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/bgSpr",
+   "name": "bgSpr",
+   "sprite": "white_box",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1280,
+   "h": 720,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/bgTex",
+   "name": "bgTex",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1280,
+   "h": 720,
+   "depth": 1,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/fadeTex",
+   "name": "fadeTex",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1280,
+   "h": 720,
+   "depth": 6,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ActorRoot/PosRoot/CenterPos",
+   "name": "CenterPos",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 100,
+   "h": 100,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ActorRoot/PosRoot/LeftPos",
+   "name": "LeftPos",
+   "sprite": null,
+   "x": -360.0,
+   "y": 0.0,
+   "w": 100,
+   "h": 100,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ActorRoot/PosRoot/RightPos",
+   "name": "RightPos",
+   "sprite": null,
+   "x": 360.0,
+   "y": 0.0,
+   "w": 100,
+   "h": 100,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ActorRoot/PosRoot/OutLeftPos",
+   "name": "OutLeftPos",
+   "sprite": null,
+   "x": -640.0,
+   "y": 0.0,
+   "w": 100,
+   "h": 100,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ActorRoot/PosRoot/OutRightPos",
+   "name": "OutRightPos",
+   "sprite": null,
+   "x": 640.0,
+   "y": 0.0,
+   "w": 100,
+   "h": 100,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/flashTex",
+   "name": "flashTex",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1280,
+   "h": 720,
+   "depth": 51,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TransTex",
+   "name": "TransTex",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1280,
+   "h": 720,
+   "depth": 61,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow",
+   "name": "TextWindow",
+   "sprite": null,
+   "x": 0.0,
+   "y": -270.0,
+   "w": 795,
+   "h": 185,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/TextBG",
+   "name": "TextBG",
+   "sprite": "Scene_text_base_s",
+   "x": 0.0,
+   "y": -270.0,
+   "w": 784,
+   "h": 176,
+   "depth": 71,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 4
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/NamePlateBG",
+   "name": "NamePlateBG",
+   "sprite": "Scene_name_frm_s",
+   "x": -132.0,
+   "y": -205.0,
+   "w": 478,
+   "h": 47,
+   "depth": 72,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 4
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/NamePlateLabel",
+   "name": "NamePlateLabel",
+   "sprite": null,
+   "x": -132.0,
+   "y": -193.0,
+   "w": 400,
+   "h": 30,
+   "depth": 72,
+   "pivot": 1,
+   "text": "",
+   "fontSize": 24,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/MessageLabel",
+   "name": "MessageLabel",
+   "sprite": null,
+   "x": -310.0,
+   "y": -240.0,
+   "w": 600,
+   "h": 112,
+   "depth": 72,
+   "pivot": 0,
+   "text": "",
+   "fontSize": 24,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 1,
+   "spacingY": 10,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/ShowCompleteSpr",
+   "name": "ShowCompleteSpr",
+   "sprite": "Scene_text_icon_edn1",
+   "x": 358.0,
+   "y": -312.0,
+   "w": 44,
+   "h": 68,
+   "depth": 73,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/Auto/AutoCompleteSpr",
+   "name": "AutoCompleteSpr",
+   "sprite": "Scene_text_icon_edn2",
+   "x": 716.0,
+   "y": -354.0,
+   "w": 44,
+   "h": 68,
+   "depth": 73,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/Auto/AutoSpr",
+   "name": "AutoSpr",
+   "sprite": "Scene_text_icon_edn3_eff",
+   "x": 294.0,
+   "y": -333.0,
+   "w": 68,
+   "h": 24,
+   "depth": 74,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/Auto/BreathingObj/1Spr",
+   "name": "1Spr",
+   "sprite": "Scene_text_icon_edn4_eff",
+   "x": 327.9,
+   "y": -340.0,
+   "w": 16,
+   "h": 16,
+   "depth": 74,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/Auto/BreathingObj/2Spr",
+   "name": "2Spr",
+   "sprite": "Scene_text_icon_edn4_eff",
+   "x": 336.0,
+   "y": -340.0,
+   "w": 16,
+   "h": 16,
+   "depth": 74,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/Auto/BreathingObj/3Spr",
+   "name": "3Spr",
+   "sprite": "Scene_text_icon_edn4_eff",
+   "x": 344.0,
+   "y": -340.0,
+   "w": 16,
+   "h": 16,
+   "depth": 74,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit",
+   "name": "SeekUnit",
+   "sprite": null,
+   "x": 0.0,
+   "y": -350.0,
+   "w": 776,
+   "h": 48,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit/DragSlider/BackGround",
+   "name": "BackGround",
+   "sprite": "Scene_seekbar_scroll_base",
+   "x": 0.0,
+   "y": -350.0,
+   "w": 760,
+   "h": 13,
+   "depth": 112,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit/DragSlider/ForeGround",
+   "name": "ForeGround",
+   "sprite": "Scene_seekbar_scroll_gauge",
+   "x": 0.0,
+   "y": -350.0,
+   "w": 748,
+   "h": 8,
+   "depth": 113,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit/DragSlider/Thumb",
+   "name": "Thumb",
+   "sprite": "Customize_bgm_seek_point",
+   "x": -374.0,
+   "y": -350.0,
+   "w": 24,
+   "h": 24,
+   "depth": 114,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit/MarkSlider/BackGround",
+   "name": "BackGround",
+   "sprite": "Scene_seekbar_scroll_base",
+   "x": 0.0,
+   "y": -350.0,
+   "w": 760,
+   "h": 13,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit/MarkSlider/ForeGround",
+   "name": "ForeGround",
+   "sprite": "Scene_seekbar_scroll_gauge",
+   "x": 0.0,
+   "y": -350.0,
+   "w": 748,
+   "h": 8,
+   "depth": 112,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/TextWindow/SeekUnit/MarkSlider/Thumb",
+   "name": "Thumb",
+   "sprite": "Scene_seekbar_scroll_point_01",
+   "x": -374.0,
+   "y": -350.0,
+   "w": 24,
+   "h": 24,
+   "depth": 113,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/StillCGTex",
+   "name": "StillCGTex",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1280,
+   "h": 720,
+   "depth": 80,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/StillCGTex/LeftSpr",
+   "name": "LeftSpr",
+   "sprite": "white_box",
+   "x": -640.0,
+   "y": 0.0,
+   "w": 160,
+   "h": 720,
+   "depth": 81,
+   "pivot": 3,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/StillCGTex/RightSpr",
+   "name": "RightSpr",
+   "sprite": "white_box",
+   "x": 640.0,
+   "y": 0.0,
+   "w": 160,
+   "h": 720,
+   "depth": 81,
+   "pivot": 5,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "type": 1
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/BackBoard",
+   "name": "BackBoard",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 2000,
+   "h": 2000,
+   "depth": 90,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/AutoSkipBackBoard",
+   "name": "AutoSkipBackBoard",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 2000,
+   "h": 2000,
+   "depth": 91,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ExitBtn",
+   "name": "ExitBtn",
+   "sprite": null,
+   "x": 581.0,
+   "y": 325.0,
+   "w": 122,
+   "h": 56,
+   "depth": 100,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ExitBtn/Spr",
+   "name": "Spr",
+   "sprite": "Scene_menu_btn_exit_s",
+   "x": 581.0,
+   "y": 325.0,
+   "w": 92,
+   "h": 40,
+   "depth": 101,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ExitBtn/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 581.0,
+   "y": 325.0,
+   "w": 200,
+   "h": 30,
+   "depth": 102,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 22,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle",
+   "name": "MenuToggle",
+   "sprite": null,
+   "x": 582.0,
+   "y": -323.0,
+   "w": 100,
+   "h": 100,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle/CloseBtn",
+   "name": "CloseBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": -323.0,
+   "w": 60,
+   "h": 60,
+   "depth": 114,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle/CloseBtn/Spr",
+   "name": "Spr",
+   "sprite": "Scene_menu_btn_close",
+   "x": 582.0,
+   "y": -323.0,
+   "w": 68,
+   "h": 68,
+   "depth": 115,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle/CloseBtn/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 582.0,
+   "y": -343.0,
+   "w": 200,
+   "h": 30,
+   "depth": 116,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle/OpenBtn",
+   "name": "OpenBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": -323.0,
+   "w": 60,
+   "h": 60,
+   "depth": 114,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle/OpenBtn/Spr",
+   "name": "Spr",
+   "sprite": "Scene_menu_btn_open_s",
+   "x": 582.0,
+   "y": -323.0,
+   "w": 68,
+   "h": 68,
+   "depth": 115,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuToggle/OpenBtn/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 582.0,
+   "y": -343.0,
+   "w": 200,
+   "h": 30,
+   "depth": 116,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit",
+   "name": "MenuUnit",
+   "sprite": null,
+   "x": 582.0,
+   "y": -253.0,
+   "w": 88,
+   "h": 205,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Bg",
+   "name": "Bg",
+   "sprite": "Scene_menu_base",
+   "x": 582.0,
+   "y": -323.0,
+   "w": 44,
+   "h": 528,
+   "depth": 110,
+   "pivot": 7,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/OptionBtn",
+   "name": "OptionBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": 27.0,
+   "w": 60,
+   "h": 60,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/OptionBtn/Spr",
+   "name": "Spr",
+   "sprite": "Scene_menu_btn_setting_s",
+   "x": 582.0,
+   "y": 27.0,
+   "w": 68,
+   "h": 68,
+   "depth": 112,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/OptionBtn/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 582.0,
+   "y": 7.0,
+   "w": 200,
+   "h": 30,
+   "depth": 113,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/LogBtn",
+   "name": "LogBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": -43.0,
+   "w": 60,
+   "h": 60,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/LogBtn/Spr",
+   "name": "Spr",
+   "sprite": "Scene_menu_btn_log_s",
+   "x": 582.0,
+   "y": -43.0,
+   "w": 68,
+   "h": 68,
+   "depth": 112,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/LogBtn/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 582.0,
+   "y": -63.0,
+   "w": 200,
+   "h": 30,
+   "depth": 113,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/AutoBtn",
+   "name": "AutoBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": -113.0,
+   "w": 60,
+   "h": 60,
+   "depth": 110,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/AutoBtn/Spr",
+   "name": "Spr",
+   "sprite": null,
+   "x": 582.0,
+   "y": -113.0,
+   "w": 68,
+   "h": 68,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/AutoBtn/Spr/OffSpr",
+   "name": "OffSpr",
+   "sprite": "Scene_menu_btn_auto_off_s",
+   "x": 582.0,
+   "y": -113.0,
+   "w": 68,
+   "h": 68,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/AutoBtn/Spr/OnSpr",
+   "name": "OnSpr",
+   "sprite": "Scene_menu_btn_auto_s_on",
+   "x": 582.0,
+   "y": -113.0,
+   "w": 68,
+   "h": 68,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/AutoBtn/OnLabel",
+   "name": "OnLabel",
+   "sprite": null,
+   "x": 582.0,
+   "y": -133.0,
+   "w": 200,
+   "h": 30,
+   "depth": 112,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 0.4274510145187378,
+    "g": 0.11764706671237946,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": null,
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/AutoBtn/OffLabel",
+   "name": "OffLabel",
+   "sprite": null,
+   "x": 582.0,
+   "y": -133.0,
+   "w": 200,
+   "h": 30,
+   "depth": 112,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": null,
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/SkipBtn",
+   "name": "SkipBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": -183.0,
+   "w": 60,
+   "h": 60,
+   "depth": 110,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/SkipBtn/Spr/OffSpr",
+   "name": "OffSpr",
+   "sprite": "Scene_menu_btn_skip_s",
+   "x": 582.0,
+   "y": -183.0,
+   "w": 68,
+   "h": 68,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/SkipBtn/Spr/OnSpr",
+   "name": "OnSpr",
+   "sprite": "Scene_menu_btn_skip_s_on",
+   "x": 582.0,
+   "y": -183.0,
+   "w": 68,
+   "h": 68,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/SkipBtn/OnLabel",
+   "name": "OnLabel",
+   "sprite": null,
+   "x": 582.0,
+   "y": -203.0,
+   "w": 200,
+   "h": 30,
+   "depth": 112,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 0.41960787773132324,
+    "g": 0.125490203499794,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": null,
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/SkipBtn/OffLabel",
+   "name": "OffLabel",
+   "sprite": null,
+   "x": 582.0,
+   "y": -203.0,
+   "w": 200,
+   "h": 30,
+   "depth": 112,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": null,
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/HidUiBtn",
+   "name": "HidUiBtn",
+   "sprite": null,
+   "x": 582.0,
+   "y": -253.0,
+   "w": 60,
+   "h": 60,
+   "depth": 110,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/HidUiBtn/Spr",
+   "name": "Spr",
+   "sprite": "Scene_menu_btn_hide_s",
+   "x": 582.0,
+   "y": -253.0,
+   "w": 68,
+   "h": 68,
+   "depth": 111,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/MenuUnit/Menu/HidUiBtn/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 582.0,
+   "y": -273.0,
+   "w": 200,
+   "h": 30,
+   "depth": 112,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 15,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": -1,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/OffUIBackBoard",
+   "name": "OffUIBackBoard",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 2000,
+   "h": 2000,
+   "depth": 121,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/SelectFList/Panel",
+   "name": "Panel",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": null,
+   "h": null,
+   "depth": 11,
+   "pivot": null,
+   "text": null,
+   "fontSize": null,
+   "color": null,
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/SelectFList/SelectSlot",
+   "name": "SelectSlot",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 800,
+   "h": 68,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/SelectFList/SelectSlot/Label",
+   "name": "Label",
+   "sprite": null,
+   "x": 0.0,
+   "y": 0.0,
+   "w": 643,
+   "h": 30,
+   "depth": 102,
+   "pivot": 4,
+   "text": "",
+   "fontSize": 24,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 1,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/SelectFList/SelectSlot/Spr",
+   "name": "Spr",
+   "sprite": "Scene_choices_base",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 800,
+   "h": 68,
+   "depth": 101,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ThumbnailWindow",
+   "name": "ThumbnailWindow",
+   "sprite": null,
+   "x": -160.0,
+   "y": 190.0,
+   "w": 795,
+   "h": 185,
+   "depth": 0,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 0.800000011920929
+   },
+   "type": null
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ThumbnailWindow/TextBG",
+   "name": "TextBG",
+   "sprite": "Scene_text_base_s",
+   "x": -160.0,
+   "y": 190.0,
+   "w": 784,
+   "h": 176,
+   "depth": 71,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 4
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ThumbnailWindow/NamePlateBG",
+   "name": "NamePlateBG",
+   "sprite": "Scene_name_frm_s",
+   "x": -292.0,
+   "y": 255.0,
+   "w": 478,
+   "h": 47,
+   "depth": 72,
+   "pivot": 4,
+   "text": null,
+   "fontSize": null,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": 4
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ThumbnailWindow/NamePlateLabel",
+   "name": "NamePlateLabel",
+   "sprite": null,
+   "x": -292.0,
+   "y": 267.0,
+   "w": 400,
+   "h": 30,
+   "depth": 72,
+   "pivot": 1,
+   "text": "",
+   "fontSize": 24,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 0,
+   "spacingY": 0,
+   "alignment": 0
+  },
+  {
+   "path": "StoryPopup/Root/Anchor_C/Root/ThumbnailWindow/MessageLabel",
+   "name": "MessageLabel",
+   "sprite": null,
+   "x": -470.0,
+   "y": 220.0,
+   "w": 600,
+   "h": 112,
+   "depth": 72,
+   "pivot": 0,
+   "text": "",
+   "fontSize": 24,
+   "color": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "type": null,
+   "effectStyle": 3,
+   "effectColor": {
+    "r": 0.0,
+    "g": 0.0,
+    "b": 0.0,
+    "a": 1.0
+   },
+   "effectDistance": {
+    "x": 2.0,
+    "y": 2.0
+   },
+   "fontName": "KOR",
+   "fontStyle": 0,
+   "spacingX": 1,
+   "spacingY": 10,
+   "alignment": 0
+  }
+ ]
+}

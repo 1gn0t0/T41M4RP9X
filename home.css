@@ -1,0 +1,86 @@
+/* Visor nuevo: canvas de juego fijo 1280x720 escalado de forma uniforme. */
+
+body.viewer-home {
+  margin: 0;
+  background: #05070a;
+  overflow: hidden;
+}
+body.viewer-home .stage-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #05070a;
+}
+body.viewer-home #stage {
+  /* Tamano FIJO de diseno; fitStage() solo aplica scale() uniforme. */
+  width: 1280px;
+  height: 720px;
+}
+
+/* La interfaz de inicio se dibuja en este canvas dentro de los 1280x720
+   del stage; hereda el escalado y no puede deformarse. */
+.home-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  background: #080c12;
+  cursor: default;
+}
+
+/* Modo lienzo fijo: el juego se muestra a su tamano real (1280x720)
+   enmarcado y centrado, sin deformarse.  Si la ventana es mas pequena
+   se ajusta hacia abajo manteniendo 16:9. */
+body.viewer-home.canvas-fixed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #131c2a 0%, #05070a 72%);
+  padding: 24px;
+}
+body.viewer-home.canvas-fixed .stage-wrap {
+  width: min(1280px, calc(100vw - 48px), calc((100vh - 48px) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px solid #2c3d55;
+  box-shadow: 0 30px 90px rgba(0,0,0,.85), 0 0 0 1px rgba(112,214,176,.10);
+  overflow: hidden;
+}
+body.viewer-home.canvas-fixed::after {
+  content: '1280 × 720';
+  position: fixed;
+  bottom: 6px;
+  right: 10px;
+  font: 11px/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: .08em;
+  color: #4a5a70;
+  pointer-events: none;
+}
+
+/* Boton de tamaño de lienzo dentro del panel de opciones del reproductor. */
+.canvas-toggle {
+  min-width: 168px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: #123a30;
+  color: #c8f3e2;
+  font-weight: 600;
+}
+.canvas-toggle:hover { background: #1a5546; }
+
+/* Modo traductor: el texto se trata como un unico parrafo continuo para
+   que el traductor del navegador no separe bloques por cada salto de linea.
+   La fuente se ajusta desde JS (fitMessageFont) segun el alto disponible. */
+body.translator-mode #message {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: pretty;
+}
+body.translator-mode #namePlate { white-space: nowrap; }
+/* El tamano del texto solo tiene sentido con el traductor activo. */
+.popup .row.translator-only { display: none; }
+body.translator-mode .popup .row.translator-only { display: flex; }
