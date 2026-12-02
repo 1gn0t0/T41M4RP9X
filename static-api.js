@@ -49,17 +49,17 @@
         return BASE + '__mask__/' + encodeURIComponent(p.searchParams.get('code') || '') +
                '/' + encodeURIComponent(p.searchParams.get('dir') || 'IN');
       }
+      // Solo usar el SW cuando sabemos que es el nuevo (flag puesto tras
+      // verificar su stamp).  Si no, responder vacio: evita el HTML 404
+      // de un SW viejo que no intercepta __scene__/__scenes__.
+      var swReady = !!window.__SW_READY__;
       if (path === '/api/scene') {
         var code = p.searchParams.get('code') || '';
-        // Antes de que el SW tome control (primera visita) responder un
-        // guion vacio evita el HTML 404 y el error de JSON en pantalla.
-        return navigator.serviceWorker && navigator.serviceWorker.controller
-          ? BASE + '__scene__/' + encodeURIComponent(code)
-          : '__EMPTY_SCENE__';
+        return swReady ? BASE + '__scene__/' + encodeURIComponent(code)
+                       : '__EMPTY_SCENE__';
       }
       if (path === '/api/scenes' || path === '/data/scenes.json') {
-        return navigator.serviceWorker && navigator.serviceWorker.controller
-          ? BASE + '__scenes__' : '__EMPTY_SCENES__';
+        return swReady ? BASE + '__scenes__' : '__EMPTY_SCENES__';
       }
     } catch (e) {}
     // En GitHub Pages project site todo cuelga de /<repo>/.
@@ -145,42 +145,57 @@
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
     var swStamp = '5ad0f566d05b';
-    var doReload = function () {
-      var fired = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (fired) return; fired = true;
-        sessionStorage.setItem('__swStamp', swStamp);   // solo al controlar
-        location.reload();
-      });
+    window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
+    var askStamp = function (c) {
+      if (!c) return Promise.resolve(null);
+      try {
+        var ch = new MessageChannel();
+        return new Promise(function (res) {
+          ch.port1.onmessage = function (ev) { res(ev.data); };
+          c.postMessage({ __swStamp: 1 }, [ch.port2]);
+          setTimeout(function () { res(null); }, 700);
+        });
+      } catch (e) { return Promise.resolve(null); }
     };
-    navigator.serviceWorker.register(BASE + 'bundle-sw.js', {scope: BASE})
-      .then(async function (reg) {
-        // Preguntar al SW activo si es el nuestro.  Un SW viejo no
-        // conoce __swStamp, así que devuelve undefined y fuerza recarga.
-        var activeStamp = null;
-        try {
-          var c = navigator.serviceWorker.controller;
-          if (c) {
-            var ch = new MessageChannel();
-            activeStamp = await new Promise(function (res) {
-              ch.port1.onmessage = function (ev) { res(ev.data); };
-              c.postMessage({ __swStamp: 1 }, [ch.port2]);
-              setTimeout(function () { res(null); }, 800);
-            });
-          }
-        } catch (e) { activeStamp = null; }
-        var stale = activeStamp !== swStamp;
-        if (stale) doReload();
-        await reg.update().catch(function () {});
-        if (stale || !navigator.serviceWorker.controller) {
-          setTimeout(function () {
-            if (navigator.serviceWorker.controller) {
-              sessionStorage.setItem('__swStamp', swStamp);
-            }
+    (async function () {
+      // 1) Si hay un SW activo de otra version, desregistrar TODOS y
+      //    recargar.  Asi la siguiente visita arranca sin SW y se instala
+      //    el nuevo limpio, sin depender de controllerchange.
+      var active = navigator.serviceWorker.controller;
+      var old = await askStamp(active);
+      if (active && old === swStamp) window.__SW_READY__ = true;
+      if (active && old !== swStamp) {
+        window.__SW_READY__ = false;
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.unregister(); }));
+        sessionStorage.removeItem('__swStamp');
+        location.reload();
+        return;
+      }
+      // 2) Sin SW (primera visita o tras desregistrar): instalar el
+      //    nuevo con URL versionada y recargar una vez al tomar control.
+      if (!active) {
+        var need = sessionStorage.getItem('__swStamp') !== swStamp;
+        var reg = await navigator.serviceWorker.register(
+          BASE + 'bundle-sw.js?v=' + swStamp, {scope: BASE}).catch(function () { return null; });
+        if (reg && need) {
+          await reg.update().catch(function () {});
+          var fired = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (fired) return; fired = true;
+            sessionStorage.setItem('__swStamp', swStamp);
+            window.__SW_READY__ = true;
             location.reload();
-          }, 1500);
+          });
+          setTimeout(function () {
+            if (!fired && navigator.serviceWorker.controller) {
+              sessionStorage.setItem('__swStamp', swStamp);
+              window.__SW_READY__ = true;
+              location.reload();
+            }
+          }, 1800);
         }
-      })
-      .catch(function () {});
+      }
+    })();
   }
 })();
