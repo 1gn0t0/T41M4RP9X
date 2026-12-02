@@ -144,28 +144,41 @@
     // El SW se cachea agresivamente: cada visita comprobamos si hay
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
-    var swStamp = '948ca5df1e26';
-    var swReload = function () {
-      if (sessionStorage.getItem('__swStamp') === swStamp) return false;
-      sessionStorage.setItem('__swStamp', swStamp);
+    var swStamp = '5ad0f566d05b';
+    var doReload = function () {
       var fired = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (fired) return; fired = true;
+        sessionStorage.setItem('__swStamp', swStamp);   // solo al controlar
         location.reload();
       });
-      return true;
     };
     navigator.serviceWorker.register(BASE + 'bundle-sw.js', {scope: BASE})
-      .then(function (reg) {
-        var first = !navigator.serviceWorker.controller;
-        var need = swReload();
-        if (first || need) {
-          // Forzar comprobacion remota; skipWaiting del SW hace que el
-          // nuevo tome control sin cerrar pestañas.
-          reg.update().catch(function () {});
+      .then(async function (reg) {
+        // Preguntar al SW activo si es el nuestro.  Un SW viejo no
+        // conoce __swStamp, así que devuelve undefined y fuerza recarga.
+        var activeStamp = null;
+        try {
+          var c = navigator.serviceWorker.controller;
+          if (c) {
+            var ch = new MessageChannel();
+            activeStamp = await new Promise(function (res) {
+              ch.port1.onmessage = function (ev) { res(ev.data); };
+              c.postMessage({ __swStamp: 1 }, [ch.port2]);
+              setTimeout(function () { res(null); }, 800);
+            });
+          }
+        } catch (e) { activeStamp = null; }
+        var stale = activeStamp !== swStamp;
+        if (stale) doReload();
+        await reg.update().catch(function () {});
+        if (stale || !navigator.serviceWorker.controller) {
           setTimeout(function () {
-            if (!navigator.serviceWorker.controller || need) location.reload();
-          }, 1200);
+            if (navigator.serviceWorker.controller) {
+              sessionStorage.setItem('__swStamp', swStamp);
+            }
+            location.reload();
+          }, 1500);
         }
       })
       .catch(function () {});

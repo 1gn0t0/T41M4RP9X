@@ -13404,8 +13404,14 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
+  var SW_STAMP = "5ad0f566d05b";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+  self.addEventListener("message", (e) => {
+    if (e.data && e.data.__swStamp && e.ports && e.ports[0]) {
+      e.ports[0].postMessage(SW_STAMP);
+    }
+  });
   function tokensFor(bundle) {
     const stem = bundle.replace(/_[0-9a-f]{32}\.bundle$/i, "");
     const seen = /* @__PURE__ */ new Set();
