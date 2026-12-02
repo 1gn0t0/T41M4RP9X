@@ -4,6 +4,10 @@
   var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
+  window.__BUILD__ = {version: 'v12', stamp: '5ad0f566d05b', base: BASE,
+                      browserAssets: true, urlMap: Object.keys(M).length};
+  console.log('[RPGX v12] shim cargado',
+    JSON.stringify(window.__BUILD__), 'href=' + location.href);
   var origFetch = window.fetch.bind(window);
   function mapped(u) {
     var s = String(u);
@@ -146,6 +150,10 @@
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
     var swStamp = '5ad0f566d05b';
     window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
+    console.log('[RPGX v12] SW check', JSON.stringify({build: swStamp,
+      swReady: window.__SW_READY__,
+      controller: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+      session: sessionStorage.getItem('__swStamp')}));
     var askStamp = function (c) {
       if (!c) return Promise.resolve(null);
       try {
@@ -163,6 +171,8 @@
       //    el nuevo limpio, sin depender de controllerchange.
       var active = navigator.serviceWorker.controller;
       var old = await askStamp(active);
+      console.log('[RPGX v12] SW activo', JSON.stringify({old: old,
+        expected: swStamp, registrations: (await navigator.serviceWorker.getRegistrations()).length}));
       if (active && old === swStamp) window.__SW_READY__ = true;
       if (active && old !== swStamp) {
         window.__SW_READY__ = false;
