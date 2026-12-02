@@ -10604,6 +10604,7 @@
         }
       }
       async function instantiateAsync(binary, binaryFile, imports) {
+        if (Module["wasmBinary"] && !binary) binary = Module["wasmBinary"];
         if (!binary && typeof WebAssembly.instantiateStreaming == "function" && !ENVIRONMENT_IS_NODE) {
           try {
             var response = fetch(binaryFile, { credentials: "same-origin" });
