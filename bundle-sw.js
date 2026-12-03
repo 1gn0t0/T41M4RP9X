@@ -14317,7 +14317,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "779e3a016b38";
+  var SW_STAMP = "eaf59080b4e5";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14400,7 +14400,15 @@
     for (const ext of [".png", ".ogg", ".prefab"]) offer(key + ext, 8);
     const noR18 = key.replace(/_r18$/, "");
     const group = noR18.replace(/[a-z]$/, "");
-    for (const g of /* @__PURE__ */ new Set([noR18, group, noR18.replace(/_\d+[a-z]$/, "")])) {
+    const layerBase = noR18.replace(/\d+[a-z]?$/, "");
+    const layerGroup = layerBase.replace(/[a-z]$/, "");
+    for (const g of /* @__PURE__ */ new Set([
+      noR18,
+      group,
+      layerBase,
+      layerGroup,
+      noR18.replace(/_\d+[a-z]$/, "")
+    ])) {
       if (g && g !== key && g.length >= 5) offer(g, 11);
     }
     const segs = key.split("_");
@@ -14727,7 +14735,7 @@
     const probe = /[a-z]$/.test(stem) ? stem.replace(/[a-z]$/, "") : stem;
     await ensureIndex();
     const list = [];
-    for (const n of [probe, stem]) {
+    for (const n of [imageName, stem, probe]) {
       for (const b of candidates(n, "chr")) if (!list.includes(b)) list.push(b);
     }
     for (const bundle of list.slice(0, 8)) {
@@ -14794,7 +14802,8 @@
       }
       const roots = Object.entries(tByGo).filter(([, tid]) => !pptrId(trs[tid].father)).map(([g]) => g);
       if (!roots.length) continue;
-      let root = roots.find((g) => gos[g] && gos[g].name === probe);
+      let root = roots.find((g) => gos[g] && gos[g].name === imageName);
+      if (!root) root = roots.find((g) => gos[g] && gos[g].name === probe);
       if (!root) root = roots.find((g) => gos[g] && gos[g].name === stem);
       if (!root) root = roots[0];
       const rootTr = trs[tByGo[root]];
