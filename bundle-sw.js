@@ -14088,6 +14088,122 @@
     storyOrderCache = { etag, data: out };
     return out;
   }
+  var TRANSITION_BUNDLE = "adv_transition_assets_all.bundle";
+  var MASK_FALLBACK = Uint8Array.from([
+    137,
+    80,
+    78,
+    71,
+    13,
+    10,
+    26,
+    10,
+    0,
+    0,
+    0,
+    13,
+    73,
+    72,
+    68,
+    82,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    8,
+    6,
+    0,
+    0,
+    0,
+    31,
+    21,
+    196,
+    137,
+    0,
+    0,
+    0,
+    13,
+    73,
+    68,
+    65,
+    84,
+    120,
+    156,
+    99,
+    96,
+    96,
+    96,
+    96,
+    0,
+    0,
+    0,
+    5,
+    0,
+    1,
+    165,
+    95,
+    100,
+    84,
+    0,
+    0,
+    0,
+    0,
+    73,
+    69,
+    78,
+    68,
+    174,
+    66,
+    96,
+    130
+  ]);
+  var transitionEnvPromise = null;
+  async function getTransitionEnv() {
+    if (!transitionEnvPromise) {
+      transitionEnvPromise = (async () => {
+        const r = await fetch(GH_RAW + "/Basic/" + TRANSITION_BUNDLE, { cache: "no-cache" });
+        if (!r.ok) throw new Error("transicion bundle HTTP " + r.status);
+        return load(new Uint8Array(await r.arrayBuffer()));
+      })().catch((e) => {
+        transitionEnvPromise = null;
+        throw e;
+      });
+    }
+    return transitionEnvPromise;
+  }
+  async function transitionMask(code, dir) {
+    const name = String(code || "").toUpperCase() + "_" + String(dir || "IN").toUpperCase();
+    const env = await getTransitionEnv();
+    let hit = null;
+    for (const a of env.assets()) {
+      if (a.typeName === "Texture2D" && a.name === name) {
+        hit = a;
+        break;
+      }
+    }
+    if (!hit) return null;
+    await ensureTexture2();
+    const { rgba, width, height } = await decodeImage(hit);
+    const W = 320, H = 180;
+    const out = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++) {
+      const sy = Math.min(height - 1, Math.floor(y * height / H));
+      for (let x2 = 0; x2 < W; x2++) {
+        const sx = Math.min(width - 1, Math.floor(x2 * width / W));
+        const a = rgba[(sy * width + sx) * 4 + 3];
+        const j = (y * W + x2) * 4;
+        out[j] = a;
+        out[j + 1] = a;
+        out[j + 2] = a;
+        out[j + 3] = 255;
+      }
+    }
+    return encodePng({ data: out, width: W, height: H });
+  }
   var SCOPE = self.registration ? self.registration.scope : "/";
   var BUNDLE_PREFIX = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__bundle__/([^/]+)/(.+)$");
   var SCENE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scene__/([^/?]+)(\\?.*)?$");
@@ -14201,7 +14317,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "7db16eb88b5a";
+  var SW_STAMP = "779e3a016b38";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14852,11 +14968,17 @@
     }
     const mk = url.match(MASK_RE);
     if (mk) {
-      const px = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-      e.respondWith(new Response(px, {
-        status: 200,
-        headers: { "Content-Type": "image/png" }
-      }));
+      e.respondWith((async () => {
+        let png = null;
+        try {
+          png = await transitionMask(mk[1], mk[2]);
+        } catch (err2) {
+        }
+        return new Response(png || MASK_FALLBACK, {
+          status: 200,
+          headers: { "Content-Type": "image/png" }
+        });
+      })());
       return;
     }
     const sm = url.match(SCENE_RE);
