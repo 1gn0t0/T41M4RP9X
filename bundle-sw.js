@@ -13802,7 +13802,7 @@
     const job = (async () => {
       try {
         const url = VOICE_PACK_BASE + "/" + scene + "_voices.zip";
-        const r = await fetch(url, { cache: "force-cache" });
+        const r = await fetch(url, { cache: "no-cache" });
         if (!r.ok) return null;
         const files = unzipSync(new Uint8Array(await r.arrayBuffer()));
         const pack = /* @__PURE__ */ new Map();
@@ -13849,7 +13849,7 @@
     }
     for (const url of urls) {
       try {
-        const r = await fetch(url, { cache: "force-cache" });
+        const r = await fetch(url, { cache: "no-cache" });
         if (!r.ok) continue;
         const buf = await r.arrayBuffer();
         if (buf.byteLength < 64) continue;
@@ -13887,6 +13887,207 @@
     h.set("Content-Length", String(slice.byteLength));
     return new Response(slice, { status: 206, headers: h });
   }
+  function msgpackDecode(buf) {
+    if (!(buf instanceof Uint8Array)) buf = new Uint8Array(buf || []);
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const td2 = new TextDecoder();
+    let pos = 0;
+    const str = (n) => {
+      const s = td2.decode(buf.subarray(pos, pos + n));
+      pos += n;
+      return s;
+    };
+    const bin = (n) => {
+      const v = buf.subarray(pos, pos + n);
+      pos += n;
+      return v;
+    };
+    const ext = (n) => {
+      pos += n + 1;
+      return null;
+    };
+    function read() {
+      const b = buf[pos++];
+      if (b <= 127) return b;
+      if (b >= 224) return b - 256;
+      if (b >= 160 && b <= 191) return str(b & 31);
+      if (b >= 144 && b <= 159) return arr(b & 15);
+      if (b >= 128 && b <= 143) return map(b & 15);
+      switch (b) {
+        case 192:
+          return null;
+        case 194:
+          return false;
+        case 195:
+          return true;
+        case 196:
+          return bin(dv.getUint8(pos++));
+        case 197: {
+          const n = dv.getUint16(pos);
+          pos += 2;
+          return bin(n);
+        }
+        case 198: {
+          const n = dv.getUint32(pos);
+          pos += 4;
+          return bin(n);
+        }
+        case 202: {
+          const v = dv.getFloat32(pos);
+          pos += 4;
+          return v;
+        }
+        case 203: {
+          const v = dv.getFloat64(pos);
+          pos += 8;
+          return v;
+        }
+        case 204:
+          return dv.getUint8(pos++);
+        case 205: {
+          const v = dv.getUint16(pos);
+          pos += 2;
+          return v;
+        }
+        case 206: {
+          const v = dv.getUint32(pos);
+          pos += 4;
+          return v;
+        }
+        case 207: {
+          const v = Number(dv.getBigUint64(pos));
+          pos += 8;
+          return v;
+        }
+        case 208:
+          return dv.getInt8(pos++);
+        case 209: {
+          const v = dv.getInt16(pos);
+          pos += 2;
+          return v;
+        }
+        case 210: {
+          const v = dv.getInt32(pos);
+          pos += 4;
+          return v;
+        }
+        case 211: {
+          const v = Number(dv.getBigInt64(pos));
+          pos += 8;
+          return v;
+        }
+        case 212:
+          return ext(1);
+        case 213:
+          return ext(2);
+        case 214:
+          return ext(4);
+        case 215:
+          return ext(8);
+        case 216:
+          return ext(16);
+        case 199: {
+          const n = dv.getUint8(pos);
+          pos += 2;
+          return ext(n);
+        }
+        case 200: {
+          const n = dv.getUint16(pos);
+          pos += 3;
+          return ext(n);
+        }
+        case 201: {
+          const n = dv.getUint32(pos);
+          pos += 5;
+          return ext(n);
+        }
+        case 217:
+          return str(dv.getUint8(pos++));
+        case 218: {
+          const n = dv.getUint16(pos);
+          pos += 2;
+          return str(n);
+        }
+        case 219: {
+          const n = dv.getUint32(pos);
+          pos += 4;
+          return str(n);
+        }
+        case 220: {
+          const n = dv.getUint16(pos);
+          pos += 2;
+          return arr(n);
+        }
+        case 221: {
+          const n = dv.getUint32(pos);
+          pos += 4;
+          return arr(n);
+        }
+        case 222: {
+          const n = dv.getUint16(pos);
+          pos += 2;
+          return map(n);
+        }
+        case 223: {
+          const n = dv.getUint32(pos);
+          pos += 4;
+          return map(n);
+        }
+        default:
+          throw new Error("msgpack opcode 0x" + b.toString(16));
+      }
+    }
+    function arr(n) {
+      const v = [];
+      for (let i2 = 0; i2 < n; i2++) v.push(read());
+      return v;
+    }
+    function map(n) {
+      const o = {};
+      for (let i2 = 0; i2 < n; i2++) {
+        const k = read(), v = read();
+        o[k instanceof Uint8Array ? td2.decode(k) : k] = v;
+      }
+      return o;
+    }
+    return read();
+  }
+  var STORY_TABLE = GH_RAW + "/Table/table_assets_all.bundle";
+  var storyOrderCache = null;
+  async function getStoryOrder() {
+    const r = await fetch(STORY_TABLE, { cache: "no-cache" });
+    if (!r.ok) throw new Error("tabla HTTP " + r.status);
+    const etag = r.headers.get("etag") || "";
+    if (storyOrderCache && storyOrderCache.etag === etag) return storyOrderCache.data;
+    const env = load(new Uint8Array(await r.arrayBuffer()));
+    const raw = {};
+    for (const a of env.assets()) {
+      if (a.typeName === "TextAsset" && a.data && a.data.bytes) raw[a.name] = a.data.bytes;
+    }
+    if (!raw.GameEtc || !raw.String) throw new Error("tablas GameEtc/String no encontradas");
+    const gameEtc = msgpackDecode(raw.GameEtc);
+    const strings = msgpackDecode(raw.String)[0] || [];
+    const titles = {};
+    for (const row of strings) {
+      if (Array.isArray(row) && row.length >= 3) titles[row[0]] = row[2] || row[1] || "";
+    }
+    const rows = gameEtc[15] || [];
+    const out = rows.slice().sort((a, b) => a[1] - b[1] || a[8] - b[8]).map((r2, i2) => ({
+      i: i2,
+      id: r2[0],
+      date: r2[1],
+      type: r2[2],
+      quest: r2[3],
+      episode: r2[4],
+      titleKey: r2[5],
+      scenario: r2[6],
+      banner: r2[7],
+      order: r2[8],
+      title: titles[r2[5]] || ""
+    }));
+    storyOrderCache = { etag, data: out };
+    return out;
+  }
   var SCOPE = self.registration ? self.registration.scope : "/";
   var BUNDLE_PREFIX = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__bundle__/([^/]+)/(.+)$");
   var SCENE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scene__/([^/?]+)(\\?.*)?$");
@@ -13896,17 +14097,29 @@
   var ACTOR_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__actorman__/([^/?]+)");
   var SPINE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spine__/([^/]+)/(.+)$");
   var SPINE_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spineman__/([^/?]+)");
+  var STORY_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__storyorder__$");
   var spineFiles = /* @__PURE__ */ new Map();
-  var SCRIPT_BUNDLES = [
-    { name: "adv_assets_all.bundle", folder: "Basic", group: "basic", r18: false },
-    { name: "r18_adv_assets_adv_scenario_r18.bundle", folder: "R18", group: "r18", r18: true }
-  ];
+  function scriptBundleInfos() {
+    const out = [];
+    for (const e of ENTRIES) {
+      const name = e.name || "";
+      if (name !== "adv_assets_all.bundle" && !/^r18_adv_assets_adv_scenario_/.test(name)) continue;
+      const r18 = name.startsWith("r18_");
+      out.push({
+        name,
+        folder: e.folder || (r18 ? "R18" : "Basic"),
+        group: r18 ? "r18" : "basic",
+        r18
+      });
+    }
+    return out;
+  }
   var scriptEnv = /* @__PURE__ */ new Map();
   var scriptIndex = /* @__PURE__ */ new Map();
   async function getScriptEnv(info) {
     if (scriptEnv.has(info.name)) return scriptEnv.get(info.name);
     const url = GH_RAW + "/" + info.folder + "/" + info.name;
-    const r = await fetch(url, { cache: "force-cache" });
+    const r = await fetch(url, { cache: "no-cache" });
     if (!r.ok) throw new Error("script bundle HTTP " + r.status);
     const env = load(new Uint8Array(await r.arrayBuffer()));
     const assets = [...env.assets()].filter((a) => a.typeName === "TextAsset");
@@ -13928,7 +14141,8 @@
   }
   var scriptIndexed = /* @__PURE__ */ new Set();
   async function ensureScriptIndex() {
-    for (const info of SCRIPT_BUNDLES) {
+    await ensureIndex();
+    for (const info of scriptBundleInfos()) {
       if (scriptIndexed.has(info.name)) continue;
       let env = null;
       for (let attempt = 0; attempt < 3 && !env; attempt++) {
@@ -13941,7 +14155,12 @@
       if (!env) continue;
       for (const name of env.byName.keys()) {
         if (pickScript(env.byName.get(name))) {
-          scriptIndex.set(name, { group: info.group, r18: info.r18 });
+          scriptIndex.set(name, {
+            group: info.group,
+            r18: info.r18,
+            bundle: info.name,
+            folder: info.folder
+          });
         }
       }
       scriptIndexed.add(info.name);
@@ -13950,7 +14169,8 @@
   function scenePayload(code, meta, script) {
     const text = String(script.data?.text || "");
     let pairs = [];
-    const sibling = (scriptEnv.get(meta.r18 ? "r18_adv_assets_adv_scenario_r18.bundle" : "adv_assets_all.bundle")?.byName.get(code) || []).find((a) => !isScriptText(a.data?.text));
+    const env = scriptEnv.get(meta.bundle || (meta.r18 ? "r18_adv_assets_adv_scenario_r18.bundle" : "adv_assets_all.bundle"));
+    const sibling = (env?.byName.get(code) || []).find((a) => !isScriptText(a.data?.text));
     if (sibling) {
       try {
         pairs = JSON.parse(String(sibling.data.text || "")).pairList || [];
@@ -13981,7 +14201,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "f67cb9851ed0";
+  var SW_STAMP = "7db16eb88b5a";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14086,11 +14306,24 @@
     if (!hit && !audio) hit = assets.find((a) => isImage(a));
     return hit;
   }
-  async function ensureIndex() {
-    if (ENTRIES.length) return;
-    const r = await fetch(SCOPE + "data/bundles.json", { cache: "force-cache" });
-    if (!r.ok) throw new Error("indice HTTP " + r.status);
-    buildIndex(await r.json());
+  var INDEX_TTL = 10 * 60 * 1e3;
+  var indexFetchedAt = 0;
+  async function ensureIndex(force = false) {
+    if (ENTRIES.length && !force && Date.now() - indexFetchedAt < INDEX_TTL) return;
+    const urls = [GH_RAW + "/bundles_index.json", SCOPE + "data/bundles.json"];
+    for (const url of urls) {
+      try {
+        const r = await fetch(url, { cache: "no-cache" });
+        if (!r.ok) continue;
+        const entries = await r.json();
+        if (!Array.isArray(entries) || !entries.length) continue;
+        buildIndex(entries);
+        indexFetchedAt = Date.now();
+        return;
+      } catch (e) {
+      }
+    }
+    if (!ENTRIES.length) throw new Error("indice de bundles no disponible");
   }
   async function ensureTexture2() {
     if (!ready) {
@@ -14110,7 +14343,7 @@
       const entry = BY_NAME.get(bundle);
       const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
       try {
-        const r = await fetch(url, { cache: "force-cache" });
+        const r = await fetch(url, { cache: "no-cache" });
         if (!r.ok) {
           last = new Error("HTTP " + r.status);
           continue;
@@ -14174,7 +14407,8 @@
           const meta = scriptIndex.get(code);
           const found = new Map(PRELOAD_TAGS.map(([, k]) => [k, /* @__PURE__ */ new Set()]));
           if (!meta) throw new Error("escena no encontrada");
-          const info = SCRIPT_BUNDLES.find((b) => b.group === meta.group);
+          const infos = scriptBundleInfos();
+          const info = infos.find((b) => b.bundle === meta.bundle) || infos.find((b) => b.group === meta.group);
           const { byName } = await getScriptEnv(info);
           const script = pickScript(byName.get(code));
           if (!script) throw new Error("guion no encontrado");
@@ -14274,7 +14508,7 @@
       const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
       let env;
       try {
-        const r = await fetch(url, { cache: "force-cache" });
+        const r = await fetch(url, { cache: "no-cache" });
         if (!r.ok) continue;
         env = load(new Uint8Array(await r.arrayBuffer()));
       } catch (e) {
@@ -14385,7 +14619,7 @@
       const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
       let env;
       try {
-        const r = await fetch(url, { cache: "force-cache" });
+        const r = await fetch(url, { cache: "no-cache" });
         if (!r.ok) continue;
         env = load(new Uint8Array(await r.arrayBuffer()));
       } catch (err2) {
@@ -14599,6 +14833,23 @@
       })());
       return;
     }
+    if (STORY_RE.test(url)) {
+      e.respondWith((async () => {
+        try {
+          return new Response(JSON.stringify(await getStoryOrder()), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        } catch (err2) {
+          const r = await fetch(SCOPE + "data/story_order.json", { cache: "no-cache" });
+          return r.ok ? r : new Response("[]", {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      })());
+      return;
+    }
     const mk = url.match(MASK_RE);
     if (mk) {
       const px = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -14615,7 +14866,8 @@
         await ensureScriptIndex();
         const meta = scriptIndex.get(code);
         if (!meta) return new Response("", { status: 404 });
-        const info = SCRIPT_BUNDLES.find((b) => b.group === meta.group);
+        const infos = scriptBundleInfos();
+        const info = infos.find((b) => b.bundle === meta.bundle) || infos.find((b) => b.group === meta.group);
         const { byName } = await getScriptEnv(info);
         const script = pickScript(byName.get(code));
         if (!script) return new Response("", { status: 404 });

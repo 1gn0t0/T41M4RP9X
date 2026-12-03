@@ -4,7 +4,7 @@
   var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
-  window.__BUILD__ = {version: 'v13', stamp: 'f67cb9851ed0', base: BASE,
+  window.__BUILD__ = {version: 'v13', stamp: '7db16eb88b5a', base: BASE,
                       browserAssets: true, urlMap: Object.keys(M).length};
   console.log('[RPGX v13] shim cargado',
     JSON.stringify(window.__BUILD__), 'href=' + location.href);
@@ -29,9 +29,13 @@
           ? BASE + '__preload__/' + encodeURIComponent(code)
           : '__EMPTY_STREAM__';
       }
-      // El orden Story ya viene generado: el "refresh" es un no-op.
-      if (path.indexOf('/api/story-order') === 0) {
-        return BASE + 'data/story_order.json';
+      // El orden Story se genera en el SW desde el bundle de tablas del repo
+      // de assets.  Antes de que el SW controle la pagina se responde [] para
+      // que funcione incluso si el JSON de respaldo no esta publicado.
+      if (path.indexOf('/api/story-order') === 0 || path === '/data/story_order.json') {
+        return navigator.serviceWorker && navigator.serviceWorker.controller
+          ? BASE + '__storyorder__'
+          : '__EMPTY_STORY_ORDER__';
       }
       if (path === '/api/preload') return '__EMPTY_PRELOAD__';
       if (path === '/api/blobmeta') {
@@ -85,6 +89,10 @@
     // datos vacios para no mostrar un error de JSON antes de la recarga.
     if (m === '__EMPTY_SCENES__') {
       return Promise.resolve(new Response('{}', {
+        status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
+    if (m === '__EMPTY_STORY_ORDER__') {
+      return Promise.resolve(new Response('[]', {
         status: 200, headers: {'Content-Type': 'application/json'}}));
     }
     if (m === '__EMPTY_SCENE__') {
@@ -160,7 +168,7 @@
     // El SW se cachea agresivamente: cada visita comprobamos si hay
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
-    var swStamp = 'f67cb9851ed0';
+    var swStamp = '7db16eb88b5a';
     window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
     console.log('[RPGX v13] SW check', JSON.stringify({build: swStamp,
       swReady: window.__SW_READY__,
