@@ -13958,7 +13958,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "426632553c25";
+  var SW_STAMP = "bbc0a2326b5c";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14368,15 +14368,51 @@
       } catch (err2) {
         continue;
       }
-      const gos = {}, trs = {}, sprByName = {};
+      const gos = {}, trs = {}, sprByName = {}, texById = {};
       for (const a of env.assets()) {
         const id = String(a.pathId);
         try {
           if (a.typeName === "GameObject") gos[id] = a.data;
           else if (a.typeName === "Transform") trs[id] = a.data;
-          else if (a.typeName === "Sprite") sprByName[a.name] = a.data;
+          else if (a.typeName === "Sprite") sprByName[a.name] = a;
+          else if (a.typeName === "Texture2D") texById[id] = a;
         } catch (err2) {
         }
+      }
+      const bboxCache = /* @__PURE__ */ new Map();
+      async function spriteBBoxBottom(sa) {
+        const key = String(sa.pathId);
+        if (bboxCache.has(key)) return bboxCache.get(key);
+        let bottom = 0;
+        try {
+          const d = sa.data || {};
+          const r = d.rect || { x: 0, y: 0, width: 0, height: 0 };
+          const pid = String(d.renderData?.texture?.m_PathID ?? "");
+          const ta = texById[pid];
+          if (ta) {
+            await ensureTexture2();
+            const { rgba, width, height } = await decodeImage(ta);
+            const left = Math.max(0, Math.round(r.x || 0));
+            const rh = Math.round(r.height || 0);
+            const top = Math.max(0, height - Math.round(r.y || 0) - rh);
+            for (let y = 0; y < rh; y++) {
+              const yy = top + y;
+              if (yy >= height) break;
+              for (let x2 = 0; x2 < Math.round(r.width || 0); x2++) {
+                const xx = left + x2;
+                if (xx >= width) break;
+                if (rgba[(yy * width + xx) * 4 + 3] > 0) {
+                  bottom = y + 1;
+                  break;
+                }
+              }
+            }
+          }
+        } catch (err2) {
+        }
+        if (!bottom) bottom = Math.round(sa.data?.rect?.height || 0);
+        bboxCache.set(key, bottom);
+        return bottom;
       }
       const tByGo = {};
       for (const [tid, tr] of Object.entries(trs)) {
@@ -14391,7 +14427,7 @@
       const rootTr = trs[tByGo[root]];
       if (!rootTr) continue;
       const variants = {};
-      const collect = (goid, ax, ay, bucket) => {
+      const collect = async (goid, ax, ay, bucket) => {
         const tid = tByGo[goid];
         const tr = tid ? trs[tid] : null;
         if (tr && tr.localPosition) {
@@ -14402,7 +14438,8 @@
         const isLeaf = !tr || !(tr.children || []).length;
         const sd = nm && isLeaf ? sprByName[nm] : null;
         if (sd) {
-          const rc = sd.rect || { width: 0, height: 0 };
+          const rc = (sd.data || {}).rect || { width: 0, height: 0 };
+          const bboxBottom = await spriteBBoxBottom(sd);
           bucket.push({
             sprite: nm,
             x: Math.round(ax * 100) / 100,
@@ -14413,7 +14450,7 @@
             spriteH: rc.height || 0,
             widgetW: evenPx(rc.width || 0),
             widgetH: evenPx(rc.height || 0),
-            bboxBottom: evenPx(rc.height || 0),
+            bboxBottom,
             depth: 0,
             url: SCOPE + "__bundle__/actor/" + encodeURIComponent(nm)
           });
@@ -14422,7 +14459,7 @@
           for (const ch of tr.children || []) {
             const ct = pptrId(ch);
             if (!ct) continue;
-            collect(pptrId(trs[ct] ? trs[ct].gameObject : null), ax, ay, bucket);
+            await collect(pptrId(trs[ct] ? trs[ct].gameObject : null), ax, ay, bucket);
           }
         }
       };
@@ -14433,7 +14470,7 @@
         const vname = gos[gid] ? gos[gid].name : null;
         if (!vname) continue;
         const bucket = [];
-        collect(gid, 0, 0, bucket);
+        await collect(gid, 0, 0, bucket);
         if (!bucket.length) continue;
         bucket.sort((p, q) => q.h - p.h);
         bucket.forEach((l, i2) => {
