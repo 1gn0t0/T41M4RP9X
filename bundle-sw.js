@@ -13864,6 +13864,29 @@
     }
     return null;
   }
+  async function withRange(req, res) {
+    const range = req.headers.get("range");
+    if (!range || res.status !== 200) return res;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (!m) return res;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const total = buf.byteLength;
+    let start = m[1] ? Number(m[1]) : 0;
+    let end = m[2] ? Number(m[2]) : total - 1;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start >= total) {
+      return new Response("", {
+        status: 416,
+        headers: { "Content-Range": "bytes */" + total }
+      });
+    }
+    end = Math.min(end, total - 1);
+    const slice = buf.subarray(start, end + 1);
+    const h = new Headers(res.headers);
+    h.set("Accept-Ranges", "bytes");
+    h.set("Content-Range", "bytes " + start + "-" + end + "/" + total);
+    h.set("Content-Length", String(slice.byteLength));
+    return new Response(slice, { status: 206, headers: h });
+  }
   var SCOPE = self.registration ? self.registration.scope : "/";
   var BUNDLE_PREFIX = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__bundle__/([^/]+)/(.+)$");
   var SCENE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scene__/([^/?]+)(\\?.*)?$");
@@ -13958,7 +13981,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "bbc0a2326b5c";
+  var SW_STAMP = "f67cb9851ed0";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14626,7 +14649,7 @@
     } catch (err2) {
       return;
     }
-    e.respondWith(resolve(kind, name));
+    e.respondWith((async () => withRange(e.request, await resolve(kind, name)))());
   });
 })();
 /*! Bundled license information:
