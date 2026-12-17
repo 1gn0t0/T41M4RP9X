@@ -41,6 +41,11 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const stripTags = (s) => s.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
   const params = (p) => p.split(',').map((x) => x.trim()).filter((x) => x !== '');
+  // SafeTryParse del APK: "0" es un valor valido, no un argumento ausente.
+  const num = (p, i, fallback) => {
+    const v = Number(p[i]);
+    return Number.isFinite(v) ? v : fallback;
+  };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const instant = () => S.skip || S.fastForward;
   const log = (m) => console.log('[adv]', m);
@@ -837,7 +842,7 @@
     const toX = POS_X[a.pos] == null ? 640 : POS_X[a.pos];
     a.visible = false;
     renderActors();
-    const dur = instant() ? 0 : Math.max(0, Math.min(ms, 1500));
+    const dur = Math.min(1500, effectMs(ms));
     animateActor(slot, [{ opacity: 1, left: `${fromX}px` }, { opacity: 0, left: `${toX}px` }], dur);
     setTimeout(() => {
       const cur = S.actors.get(slot);
@@ -913,7 +918,8 @@
 
   function renderBG(ms) {
     const el = $('bg');
-    const dur = instant() ? 0 : Math.max(0, Math.min(ms == null ? 450 : ms, 4000));
+    // El APK SetBG/SetBGOut multiplica la duracion por get_Speed().
+    const dur = effectMs(ms == null ? 450 : ms);
     el.style.transitionDuration = `${dur}ms`;
     if (!S.bg) {
       el.classList.remove('show');
@@ -965,11 +971,28 @@
   }
 
   async function cgFadeIn(ms) {
-    const el = $('cg'), gen = S.effectGen, dur = effectMs(ms);
+    const el = $('cg'), gen = nextEffect(), dur = effectMs(ms);
     if (dur <= 0) { el.style.opacity = '1'; return; }
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'linear' });
     await sleep(dur);
     if (gen === S.effectGen) el.style.opacity = '1';
+  }
+
+  // EvOutStoryCommand._duration -> UIStoryPopup.SetEVCGOut ->
+  // BaseStoryActorUnit.Fade(con duration / speed).  Antes se ignoraba y el CG
+  // desaparecia de golpe en los 91 <EV_OUT> del juego (1000..3000 ms).
+  async function cgFadeOut(ms) {
+    const el = $('cg'), gen = nextEffect(), dur = effectMs(ms);
+    const clear = () => {
+      S.cg = []; S.cgNames = []; S.cgBand = 0; S.cgPrefab = '';
+      renderCG();
+      el.style.opacity = '1';
+    };
+    if (dur <= 0) { clear(); return; }
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: 'linear' });
+    await sleep(dur);
+    if (gen !== S.effectGen) return;
+    clear();
   }
 
   // --- EV animados (Spine 3.6) -------------------------------------------
@@ -1019,7 +1042,7 @@
     const mask = new Float32Array(320 * 180);
     for (let i = 0; i < mask.length; i++) mask[i] = src[i * 4] / 255;
     const out = ctx.createImageData(320, 180);
-    const dur = instant() ? 0 : Math.max(1, Math.min(ms, 4000));
+    const dur = effectMs(ms);
     const soft = 0.18, start = performance.now();
     return new Promise((resolve) => {
       const frame = (now) => {
@@ -1048,10 +1071,23 @@
   // acaba.  Un flash no es un fundido de entrada: pone la pantalla en blanco
   // de golpe y luego desaparece durante _duration (por eso el cambio de sprite
   // que va justo antes queda oculto y se revela al desvanecerse).
-  const effectMs = (ms) => instant() ? 0 : Math.max(0, Math.min(ms || 0, 4000));
+  // UIStoryPopup aplica get_Speed() a TODOS estos tweens (Fade, Flash,
+  // StartTransition, Quake, SetBG, SetBGOut, SetEVCGOut, HideUI/ViewUI,
+  // BaseStoryActorUnit.Fade/Out y WaitSecondCoroutine): get_Speed devuelve
+  // 1 / velocidad de reproduccion.  El visor ya lo aplicaba al texto y a
+  // <WAIT>, pero no a los efectos; por eso un FADE de 1000 ms duraba lo mismo
+  // a 1x que a 3x.  Un solo helper evita volver a olvidarlo.
+  const effectMs = (ms) => instant()
+    ? 0
+    : Math.min(4000, Math.max(0, (Number(ms) || 0) / Math.max(0.1, S.speed)));
+  // Cada efecto nuevo cancela el anterior del mismo tipo.  El APK llama a
+  // StopFlash/StopFade/StopQuake antes de crear un tween nuevo; aqui una
+  // generacion compartida basta porque los efectos nunca se solapan en un
+  // guion bien formado y asi evitamos que un sleep viejo limpie el nuevo.
+  const nextEffect = () => ++S.effectGen;
 
   async function flash(color, ms) {
-    const el = $('flashLayer'), gen = S.effectGen;
+    const el = $('flashLayer'), gen = nextEffect();
     const dur = effectMs(ms);
     el.style.transition = 'none';
     el.style.background = /BLACK|BLK/i.test(color) ? '#000' : '#fff';
@@ -1071,7 +1107,8 @@
   // de escena; el TextWindow, el nameplate y el menu permanecen fijos.
   //  <EFFECT_QUAKE>VERTICAL,0.5,500 -> direccion, volumen, duracion(ms).
   //  DOTween: vibrato=10 (vibraciones/seg), randomness=90, fadeOut=true.
-  const QUAKE_LAYERS = ['bg', 'cg', 'actors', 'spine', 'fadeLayer', 'flashLayer'];
+  // El APK no incluye el flash en kEffectList: un parpadeo no tiembla.
+  const QUAKE_LAYERS = ['bg', 'cg', 'actors', 'spine', 'fadeLayer'];
 
   function clearQuake() {
     QUAKE_LAYERS.forEach((id) => { const e = $(id); if (e) e.style.transform = ''; });
@@ -1079,7 +1116,7 @@
   }
 
   async function quake(direction, volume, ms) {
-    const gen = S.effectGen, dur = effectMs(ms);
+    const gen = nextEffect(), dur = effectMs(ms);
     if (dur <= 0) { clearQuake(); return; }
     const dir = (direction || 'VERTICAL').toUpperCase();
     // VERTICAL = solo Y, HORIZONTAL = solo X, OVERALL = ambos ejes.
@@ -1114,7 +1151,7 @@
   }
 
   async function fade(kind, color, ms) {
-    const el = $('fadeLayer'), gen = S.effectGen;
+    const el = $('fadeLayer'), gen = nextEffect();
     const dur = effectMs(ms);
     el.style.transition = 'none';
     el.style.background = /WHITE/i.test(color) ? '#fff' : '#000';
@@ -1137,11 +1174,65 @@
     a.play().catch(() => {});
     assetMeta(kind, name);
   }
-  function playBGM(name) {
+  // SoundManager.PlayBGM/StopBGM reciben la duracion del guion y la dividen
+  // entre get_Speed().  El visor antes cortaba la musica en seco, asi que un
+  // <BGM_STOP>3000 sonaba como un <BGM_STOP>0.  Se mantiene el <audio> viejo
+  // como canal temporal solo durante el fundido; stopAllAudio() sigue siendo
+  // el responsable de soltar TODO al cambiar de escena.
+  function tweenVolume(a, from, to, ms, gen) {
+    if (!a || ms <= 0) { if (a) a.volume = to; return Promise.resolve(); }
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const step = (now) => {
+        if (gen !== S.gen || !a) { resolve(); return; }
+        const t = Math.min(1, (now - start) / ms);
+        a.volume = Math.max(0, Math.min(1, from + (to - from) * t));
+        if (t < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function playBGM(name, ms) {
     const a = $('bgmAudio');
-    a.src = blobUrl('bgm', name); a.volume = S.bgmVol;
+    const dur = effectMs(ms == null ? 1000 : ms);
+    const gen = S.gen;
+    // Cruzar con la pista anterior, sin dejar dos BGM sonando despues.
+    if (S.bgm && S.bgm !== name && dur > 0 && a.src) {
+      const old = new Audio(a.src);
+      try { old.currentTime = a.currentTime; } catch (e) {}
+      old.volume = a.volume;
+      old.play().catch(() => {});
+      tweenVolume(old, old.volume, 0, dur, gen).then(() => {
+        try { old.pause(); old.removeAttribute('src'); old.load(); } catch (e) {}
+      });
+    }
+    a.pause();
+    a.src = blobUrl('bgm', name);
+    a.volume = dur > 0 ? 0 : S.bgmVol;
     a.play().catch(() => setStatus('Pulsa la escena para activar el audio'));
+    if (dur > 0) tweenVolume(a, 0, S.bgmVol, dur, gen);
     S.bgm = name; assetMeta('bgm', name);
+  }
+
+  function stopBGM(ms) {
+    const a = $('bgmAudio');
+    const dur = effectMs(ms == null ? 1000 : ms);
+    const gen = S.gen;
+    if (dur <= 0 || !S.bgm) {
+      try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {}
+      S.bgm = null;
+      return;
+    }
+    tweenVolume(a, a.volume, 0, dur, gen).then(() => {
+      if (gen !== S.gen) return;
+      try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {}
+      if (S.bgm) S.bgm = null;
+    });
+    // El nombre se limpia ya: si llega otro BGM_PLAY mientras se apaga,
+    // debe cruzar desde el volumen actual, no crear un fundido encima.
+    S.bgm = null;
   }
 
   /* Voces: DirectDownloadBundles/Adv/Voice[_r18]/<carpeta>/<nombre>.ogg.
@@ -1200,9 +1291,27 @@
     $('seekThumb').style.left = `${-374 + 748 * p}px`;
   }
 
+  // UIStoryPopup.FrameRecord guarda mucho mas que nombre y texto: incluye
+  // fondo, CG, actores, Spine, BGM/voz y estado de la UI.  MoveToFrame()
+  // restaura TODO eso al saltar.  El visor solo guardaba nombre y mensaje,
+  // asi que despues de un seek los personajes del fotograma anterior se
+  // quedaban en pantalla.  Capturamos el estado completo en cada <PAUSE>.
   function recordFrame(pauseLine) {
-    S.frames.push({ start: S.pageStart, line: pauseLine, name: S.name,
-                    message: S.pending.join('\n'), voice: S.lastVoice });
+    S.frames.push({
+      start: S.pageStart, line: pauseLine, name: S.name,
+      message: S.pending.join('\n'), voice: S.lastVoice,
+      bg: S.bg,
+      cg: S.cg.map((L) => ({ ...L })), cgNames: S.cgNames.slice(),
+      cgBand: S.cgBand, cgPrefab: S.cgPrefab,
+      actors: [...S.actors.values()].map((a) => ({
+        slot: a.slot, prefab: a.prefab, image: a.image, layers: a.layers,
+        base: a.base, multi: a.multi, pos: a.pos,
+        visible: a.visible, alpha: a.alpha, order: a.order,
+      })),
+      nextOrder: S.nextOrder,
+      spine: S.spine, spineAnim: S.spineAnim,
+      bgm: S.bgm, uiHidden: S.uiHidden,
+    });
     S.pageStart = pauseLine + 1;
   }
 
@@ -1215,10 +1324,53 @@
     $('thumbnail').classList.remove('hidden');
   }
 
-  function jumpToFrame(f) {
+  async function jumpToFrame(f) {
     if (!f || !S.playing) return;
     S.pc = f.start;
-    S.pending = []; S.name = f.name; renderMessage();
+    // Cancelar tweens en curso antes de restaurar, como StopView/StopQuake/
+    // StopTransition hacen en MoveToFrame().
+    S.effectGen += 1;
+    S.transitionGen += 1;
+    const tctx = $('transitionLayer').getContext('2d');
+    tctx.clearRect(0, 0, 320, 180);
+    clearQuake();
+    $('flashLayer').style.transition = 'none';
+    $('flashLayer').style.opacity = '0';
+    $('fadeLayer').style.transition = 'none';
+    $('fadeLayer').style.opacity = '0';
+
+    S.name = f.name || '';
+    S.pending = f.message ? [f.message] : [];
+    S.lastVoice = f.voice || '';
+    S.bg = f.bg || null;
+    renderBG(0);
+    S.cg = (f.cg || []).map((L) => ({ ...L }));
+    S.cgNames = (f.cgNames || []).slice();
+    S.cgBand = f.cgBand || 0;
+    S.cgPrefab = f.cgPrefab || '';
+    renderCG();
+    S.actors = new Map((f.actors || []).map((a) => [a.slot, { ...a }]));
+    S.nextOrder = f.nextOrder == null ? S.actors.size : f.nextOrder;
+    renderActors();
+    if (f.bgm && f.bgm !== S.bgm) playBGM(f.bgm, 0);
+    else if (!f.bgm && S.bgm) stopBGM(0);
+    if (f.voice) playVoice(f.voice, false);
+    await setUIHidden(Boolean(f.uiHidden), 0);
+    const eng = ensureSpine();
+    if (eng) {
+      if (f.spine) {
+        await eng.show(f.spine, 0);
+        S.spine = f.spine;
+        if (f.spineAnim) { await eng.play(f.spineAnim); S.spineAnim = f.spineAnim; }
+        else S.spineAnim = '';
+      } else {
+        await eng.hide(0);
+        S.spine = null; S.spineAnim = '';
+      }
+    } else {
+      S.spine = f.spine || null; S.spineAnim = f.spineAnim || '';
+    }
+    renderMessage();
     $('thumbnail').classList.add('hidden');
     if (S.waiting && S.resume) S.resume();
   }
@@ -1416,7 +1568,7 @@
         const fadeType = (p[4] || 'NONE').toUpperCase(), duration = Number(p[6]) || 0;
         // En el guion real <ACTOR>...,OUT,... RETIRA al personaje (950 casos).
         // Tratarlo como una aparicion era la causa de los actores duplicados.
-        const dur = instant() ? 0 : Math.max(0, Math.min(duration, 3000));
+        const dur = Math.min(3000, effectMs(duration));
         if (fadeType === 'OUT') { actorFadeOut(slot, dur); return false; }
         const m = await getActor(image);
         if (!m) return false;
@@ -1466,7 +1618,7 @@
       case 'ACTOR_OUT': {
         const end = (p[1] || 'CENTER').toUpperCase();
         const exit = end === 'LEFT' ? 'OUT_LEFT' : end === 'RIGHT' ? 'OUT_RIGHT' : null;
-        actorFadeOut(first, instant() ? 0 : (Number(p[3]) || 300), exit);
+        actorFadeOut(first, effectMs(num(p, 3, 300)), exit);
         return false;
       }
       case 'ACTOR_FRONT': reorderActor(first, 'front'); return false;
@@ -1511,10 +1663,10 @@
         if (fadeType === 'IN') await cgFadeIn(dur);
         return false;
       }
-      case 'EV_OUT': S.cg = []; S.cgNames = []; S.cgBand = 0; S.cgPrefab = ''; renderCG(); return false;
+      case 'EV_OUT': await cgFadeOut(first); return false;
       case 'TRANSITION': {
         const dir = (p[1] || 'IN').toUpperCase();
-        const ms = Number(p[2]) || 1000;
+        const ms = num(p, 2, 1000);
         S.assets.set(`transition:${first}_${dir}`,
           'adv_transition_assets_all · Custom/TransitionAlpha · _Elapsed');
         renderAssets();
@@ -1522,17 +1674,17 @@
         return false;
       }
 
-      case 'EFFECT_FLASH': await flash(p[0] || 'WHITE', Number(p[1]) || 400); return false;
-      case 'EFFECT_QUAKE': await quake(p[0] || 'VERTICAL', Number(p[1]) || 0.5, Number(p[2]) || 500); return false;
+      case 'EFFECT_FLASH': await flash(p[0] || 'WHITE', num(p, 1, 400)); return false;
+      case 'EFFECT_QUAKE': await quake(p[0] || 'VERTICAL', num(p, 1, 0.5), num(p, 2, 500)); return false;
       case 'EFFECT_SCREEN': return false;
-      case 'FADE': await fade((p[0] || 'IN').toUpperCase(), p[1] || 'BLACK', Number(p[2]) || 500); return false;
+      case 'FADE': await fade((p[0] || 'IN').toUpperCase(), p[1] || 'BLACK', num(p, 2, 500)); return false;
 
       case 'UI_DISP':
-        setUIHidden(/OFF/i.test(first));
+        await setUIHidden(/OFF/i.test(first), p[1]);
         return false;
 
-      case 'BGM_PLAY': playBGM(first); return false;
-      case 'BGM_STOP': $('bgmAudio').pause(); S.bgm = null; return false;
+      case 'BGM_PLAY': playBGM(first, p[1]); return false;
+      case 'BGM_STOP': stopBGM(first); return false;
       case 'SE_PLAY': playSE('se', first); return false;
       case 'SE_STOP': case 'MOVIE_PLAY': case 'MOVIE_STOP': return false;
       case 'VOICE_PLAY': playVoice(first, false); return false;
@@ -1540,7 +1692,7 @@
       case 'BG_VOICE_PLAY': playVoice(first, true); return false;
       case 'BG_VOICE_STOP': stopVoice(true); return false;
 
-      case 'WAIT': await sleep(instant() ? 0 : Math.min((Number(first) || 0) / S.speed, 1500)); return false;
+      case 'WAIT': await sleep(instant() ? 0 : Math.min(num(p, 0, 0) / S.speed, 1500)); return false;
       case 'PAUSE':
         recordFrame(S.pc - 1);
         await waitAdvance();
@@ -1551,7 +1703,7 @@
         // SpineCommand: <SPINE>prefab,IN|OUT,fadeTime.  IN carga el prefab y
         // bloquea el interprete durante el fade; OUT lo retira.
         const mode = (p[1] || 'IN').trim().toUpperCase();
-        const dur = instant() ? 0 : Math.max(0, Math.min(Number(p[2]) || 0, 3000));
+        const dur = Math.min(3000, effectMs(p[2] || 0));
         const eng = ensureSpine();
         if (!eng) { S.spine = first; renderSpine(); return false; }
         if (mode === 'OUT') {
@@ -1610,9 +1762,20 @@
     }
   }
 
-  function setUIHidden(v) {
+  // UIDispStoryCommand._duration alimenta UIStoryPopup.HideUI/ViewUI, que
+  // tweenean la opacidad del root de la UI con get_Speed().  Antes el visor
+  // aplicaba el cambio en 0 ms aunque el guion pidiera 500 ms (4.065 casos).
+  async function setUIHidden(v, ms) {
     S.uiHidden = v;
-    $('uiLayer').classList.toggle('hidden-ui', v);
+    const el = $('uiLayer'), dur = effectMs(ms || 0), gen = S.gen;
+    el.classList.remove('hidden-ui');
+    el.style.transition = dur > 0 ? `opacity ${dur}ms linear` : 'none';
+    el.style.opacity = v ? '0' : '1';
+    if (dur > 0) await sleep(dur);
+    if (gen !== S.gen) return;
+    el.style.transition = '';
+    if (v) el.classList.add('hidden-ui');
+    else el.style.opacity = '';
     $('offUIBoard').classList.toggle('hidden', !v);
   }
 

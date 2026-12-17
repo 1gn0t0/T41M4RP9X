@@ -14317,7 +14317,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "eaf59080b4e5";
+  var SW_STAMP = "5789add57a34";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14455,6 +14455,33 @@
     }
     return ready;
   }
+  async function decodeActorSprite(asset, env) {
+    const base = await decodeImage(asset);
+    try {
+      const info = imageInfo(asset);
+      const rect = info.sprite && info.sprite.rect;
+      const texId = info.sprite && info.sprite.texture && info.sprite.texture.pathId;
+      if (!rect || texId == null) return base;
+      const rw = Math.round(rect.width || 0), rh = Math.round(rect.height || 0);
+      if (rw <= 0 || rh <= 0) return base;
+      const texture2 = [...env.assets()].find(
+        (a) => a.typeName === "Texture2D" && String(a.pathId) === String(texId)
+      );
+      if (!texture2) return base;
+      const full = await decodeImage(texture2);
+      const left = Math.max(0, Math.round(rect.x || 0));
+      const top = Math.max(0, full.height - Math.round(rect.y || 0) - rh);
+      if (left + rw > full.width || top + rh > full.height) return base;
+      const rgba = new Uint8Array(rw * rh * 4);
+      for (let y = 0; y < rh; y++) {
+        const from = ((top + y) * full.width + left) * 4;
+        rgba.set(full.rgba.subarray(from, from + rw * 4), y * rw * 4);
+      }
+      return { rgba, width: rw, height: rh };
+    } catch (e) {
+      return base;
+    }
+  }
   async function resolve(kind, name) {
     if (kind === "voice") {
       const v = await resolveVoice(name);
@@ -14499,7 +14526,8 @@
           });
         }
         await ensureTexture2();
-        const { rgba, width, height } = await decodeImage(asset);
+        const decoded = kind === "actor" && asset.typeName === "Sprite" ? await decodeActorSprite(asset, env) : await decodeImage(asset);
+        const { rgba, width, height } = decoded;
         const png = encodePng({ data: rgba, width, height });
         const pngBytes = new Uint8Array(png.buffer || png, png.byteOffset || 0, png.byteLength);
         return new Response(pngBytes, {
