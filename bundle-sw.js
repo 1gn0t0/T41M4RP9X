@@ -14318,7 +14318,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "495dc2e97519";
+  var SW_STAMP = "63f1117292a9";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14895,9 +14895,7 @@
         if (layers.length) bases.push(layers[0]);
       }
       const base = bases.length ? bases.reduce((p, q) => q.h > p.h ? q : p) : null;
-      const maxW = Math.max(...bases.map((l) => l.w), 0);
-      const maxH = Math.max(...bases.map((l) => l.h), 0);
-      const multi = Math.min(1, maxW ? 1e3 / maxW : 1, maxH ? 900 / maxH : 1);
+      const multi = 1;
       return {
         available: true,
         image: imageName,
