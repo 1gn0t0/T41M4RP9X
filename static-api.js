@@ -1,16 +1,17 @@
 /* Generado por export_static.py: adapta el visor a un hosting sin servidor. */
 (function () {
-  var M = {"/api/status": "/T41M4RP9X/data/api/status.json", "/api/status?q=c001": "/T41M4RP9X/data/api/status.json", "/api/status?q=_r18": "/T41M4RP9X/data/api/status.json", "/api/ui": "/T41M4RP9X/data/api/ui.json", "/api/ui?q=c001": "/T41M4RP9X/data/api/ui.json", "/api/ui?q=_r18": "/T41M4RP9X/data/api/ui.json"};
+  var M = {"/api/ui": "/T41M4RP9X/data/api/ui.json", "/api/ui?q=c001": "/T41M4RP9X/data/api/ui.json", "/api/ui?q=_r18": "/T41M4RP9X/data/api/ui.json"};
   var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
-  window.__BUILD__ = {version: 'v13', stamp: '5789add57a34', base: BASE,
+  window.__BUILD__ = {version: 'v13', stamp: '495dc2e97519', base: BASE,
                       browserAssets: true, urlMap: Object.keys(M).length};
   console.log('[RPGX v13] shim cargado',
     JSON.stringify(window.__BUILD__), 'href=' + location.href);
   var origFetch = window.fetch.bind(window);
   function mapped(u) {
     var s = String(u);
+    var swReady = !!window.__SW_READY__;
     if (M[s]) return M[s];
     // Normaliza /api/x?a=1&b=2 y variantes de codificacion.
     try {
@@ -67,7 +68,10 @@
       // Solo usar el SW cuando sabemos que es el nuevo (flag puesto tras
       // verificar su stamp).  Si no, responder vacio: evita el HTML 404
       // de un SW viejo que no intercepta __scene__/__scenes__.
-      var swReady = !!window.__SW_READY__;
+      if (path === '/api/status') {
+        // Lo genera el SW desde el indice remoto; sin SW todavia, estado vacio.
+        return swReady ? BASE + '__status__' : '__EMPTY_STATUS__';
+      }
       if (path === '/api/scene') {
         var code = p.searchParams.get('code') || '';
         return swReady ? BASE + '__scene__/' + encodeURIComponent(code)
@@ -89,6 +93,11 @@
     // datos vacios para no mostrar un error de JSON antes de la recarga.
     if (m === '__EMPTY_SCENES__') {
       return Promise.resolve(new Response('{}', {
+        status: 200, headers: {'Content-Type': 'application/json'}}));
+    }
+    if (m === '__EMPTY_STATUS__') {
+      return Promise.resolve(new Response(JSON.stringify({
+        scenes: 0, bundles: 0, cachedBundles: 0, cdn: '', static: true}), {
         status: 200, headers: {'Content-Type': 'application/json'}}));
     }
     if (m === '__EMPTY_STORY_ORDER__') {
@@ -168,7 +177,7 @@
     // El SW se cachea agresivamente: cada visita comprobamos si hay
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
-    var swStamp = '5789add57a34';
+    var swStamp = '495dc2e97519';
     window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
     console.log('[RPGX v13] SW check', JSON.stringify({build: swStamp,
       swReady: window.__SW_READY__,

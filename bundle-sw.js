@@ -14208,6 +14208,7 @@
   var BUNDLE_PREFIX = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__bundle__/([^/]+)/(.+)$");
   var SCENE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scene__/([^/?]+)(\\?.*)?$");
   var SCENES_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__scenes__$");
+  var STATUS_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__status__$");
   var PRELOAD_STREAM_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__preload__/([^/?]+)");
   var MASK_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__mask__/([^/]+)/([^/?]+)");
   var ACTOR_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__actorman__/([^/?]+)");
@@ -14317,7 +14318,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "5789add57a34";
+  var SW_STAMP = "495dc2e97519";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -15048,6 +15049,20 @@
           status: 200,
           headers: { "Content-Type": "application/json" }
         });
+      })());
+      return;
+    }
+    if (STATUS_RE.test(url)) {
+      e.respondWith((async () => {
+        await ensureIndex();
+        await ensureScriptIndex();
+        return new Response(JSON.stringify({
+          scenes: scriptIndex.size,
+          bundles: ENTRIES.length,
+          cachedBundles: 0,
+          cdn: VOICE_CDN,
+          static: true
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
       })());
       return;
     }
