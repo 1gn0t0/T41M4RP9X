@@ -14320,7 +14320,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "adb22c357239";
+  var SW_STAMP = "84e509f16b22";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14445,6 +14445,11 @@
         const entries = await r.json();
         if (!Array.isArray(entries) || !entries.length) continue;
         buildIndex(entries);
+        if (typeof bundleEnvCache !== "undefined") {
+          bundleEnvCache.clear();
+          evLayerCache.clear();
+          evSpriteCache.clear();
+        }
         indexFetchedAt = Date.now();
         return;
       } catch (e) {
@@ -14458,32 +14463,40 @@
     }
     return ready;
   }
+  var decodedTextureCache = /* @__PURE__ */ new WeakMap();
   async function decodeActorSprite(asset, env) {
-    const base = await decodeImage(asset);
     try {
       const info = imageInfo(asset);
       const rect = info.sprite && info.sprite.rect;
       const texId = info.sprite && info.sprite.texture && info.sprite.texture.pathId;
-      if (!rect || texId == null) return base;
-      const rw = Math.round(rect.width || 0), rh = Math.round(rect.height || 0);
-      if (rw <= 0 || rh <= 0) return base;
-      const texture2 = [...env.assets()].find(
-        (a) => a.typeName === "Texture2D" && String(a.pathId) === String(texId)
-      );
-      if (!texture2) return base;
-      const full = await decodeImage(texture2);
-      const left = Math.max(0, Math.round(rect.x || 0));
-      const top = Math.max(0, full.height - Math.round(rect.y || 0) - rh);
-      if (left + rw > full.width || top + rh > full.height) return base;
-      const rgba = new Uint8Array(rw * rh * 4);
-      for (let y = 0; y < rh; y++) {
-        const from = ((top + y) * full.width + left) * 4;
-        rgba.set(full.rgba.subarray(from, from + rw * 4), y * rw * 4);
+      if (rect && texId != null) {
+        const rw = Math.round(rect.width || 0), rh = Math.round(rect.height || 0);
+        if (rw > 0 && rh > 0) {
+          const texture2 = [...env.assets()].find(
+            (a) => a.typeName === "Texture2D" && String(a.pathId) === String(texId)
+          );
+          if (texture2) {
+            let full = decodedTextureCache.get(texture2);
+            if (!full) {
+              full = await decodeImage(texture2);
+              decodedTextureCache.set(texture2, full);
+            }
+            const left = Math.max(0, Math.round(rect.x || 0));
+            const top = Math.max(0, full.height - Math.round(rect.y || 0) - rh);
+            if (left + rw <= full.width && top + rh <= full.height) {
+              const rgba = new Uint8Array(rw * rh * 4);
+              for (let y = 0; y < rh; y++) {
+                const from = ((top + y) * full.width + left) * 4;
+                rgba.set(full.rgba.subarray(from, from + rw * 4), y * rw * 4);
+              }
+              return { rgba, width: rw, height: rh };
+            }
+          }
+        }
       }
-      return { rgba, width: rw, height: rh };
     } catch (e) {
-      return base;
     }
+    return decodeImage(asset);
   }
   async function resolve(kind, name) {
     if (kind === "voice") {
@@ -14588,14 +14601,32 @@
           let done = 0;
           for (const [kind, set] of found) {
             if (kind === "voice") continue;
-            for (const name of [...set].slice(0, 60)) {
-              const u = kind === "spine" ? "/api/spine?" + new URLSearchParams({ name }) : "/api/blob?" + new URLSearchParams({ kind, name });
+            for (const name of [...set].slice(0, kind === "ev" ? 16 : 60)) {
+              let urls;
+              if (kind === "spine") {
+                urls = ["/api/spine?" + new URLSearchParams({ name })];
+              } else if (kind === "ev") {
+                const ev = await resolveEVLayers(name);
+                if (ev && ev.available && ev.layers.length) {
+                  urls = [
+                    "/api/evlayers?" + new URLSearchParams({ name }),
+                    ...ev.layers.map((l) => "/api/evsprite?" + new URLSearchParams({
+                      bundle: ev.bundle,
+                      sprite: l.sprite
+                    }))
+                  ];
+                } else {
+                  urls = ["/api/blob?" + new URLSearchParams({ kind, name })];
+                }
+              } else {
+                urls = ["/api/blob?" + new URLSearchParams({ kind, name })];
+              }
               emit({
                 event: "asset",
                 pct: Math.round(100 * done / total),
                 label: kind + ": " + name,
                 name,
-                urls: [u]
+                urls
               });
               done++;
             }
@@ -14912,35 +14943,45 @@
   }
   var evSpriteCache = /* @__PURE__ */ new Map();
   var evLayerCache = /* @__PURE__ */ new Map();
+  var bundleEnvCache = /* @__PURE__ */ new Map();
   async function fetchBundleEnv(bundle) {
+    if (bundleEnvCache.has(bundle)) return bundleEnvCache.get(bundle);
     const entry = BY_NAME.get(bundle);
     const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
     const r = await fetch(url, { cache: "no-cache" });
     if (!r.ok) return null;
-    return load(new Uint8Array(await r.arrayBuffer()));
+    const env = load(new Uint8Array(await r.arrayBuffer()));
+    bundleEnvCache.set(bundle, env);
+    return env;
   }
   async function resolveEVSprite(bundle, sprite) {
     const key = bundle + "/" + sprite;
-    if (evSpriteCache.has(key)) return evSpriteCache.get(key);
+    if (evSpriteCache.has(key)) {
+      const cached = evSpriteCache.get(key);
+      return cached ? new Response(cached, {
+        status: 200,
+        headers: { "Content-Type": "image/png" }
+      }) : new Response("", { status: 404 });
+    }
     await ensureIndex();
-    let png = new Response("", { status: 404 });
+    let bytes = null;
     try {
       const env = await fetchBundleEnv(bundle);
       if (env) {
         const asset = [...env.assets()].find((a) => a.typeName === "Sprite" && a.name === sprite);
         if (asset) {
           const { rgba, width, height } = await decodeActorSprite(asset, env);
-          const bytes = encodePng({ data: rgba, width, height });
-          png = new Response(
-            new Uint8Array(bytes.buffer || bytes, bytes.byteOffset || 0, bytes.byteLength),
-            { status: 200, headers: { "Content-Type": "image/png" } }
-          );
+          const png = encodePng({ data: rgba, width, height });
+          bytes = new Uint8Array(png.buffer || png, png.byteOffset || 0, png.byteLength);
         }
       }
     } catch (err2) {
     }
-    evSpriteCache.set(key, png);
-    return png;
+    evSpriteCache.set(key, bytes);
+    return bytes ? new Response(bytes, {
+      status: 200,
+      headers: { "Content-Type": "image/png" }
+    }) : new Response("", { status: 404 });
   }
   async function resolveEVLayers(name) {
     if (evLayerCache.has(name)) return evLayerCache.get(name);

@@ -339,7 +339,7 @@
     // ── utilidades de precarga (se usan DURANTE la resolucion) ──────────
     const isImage = (u) => {
       if (/[?&]kind=(bgm|voice|se)\b/.test(u)) return false;
-      return /^(\/api\/sprite|\/api\/blob|\/api\/transitionmask)/.test(u)
+      return /^(\/api\/sprite|\/api\/blob|\/api\/evsprite|\/api\/transitionmask)/.test(u)
         || /\.(png|jpe?g|webp)$/i.test(u.split('?')[0]);
     };
     const voiceName = (u) => {
@@ -1093,7 +1093,9 @@
     el.style.background = /BLACK|BLK/i.test(color) ? '#000' : '#fff';
     el.style.opacity = dur > 0 ? '1' : '0';
     if (dur <= 0) return;
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // Forzar reflow fija el blanco al instante (DOTween set_color) y evita
+    // esperar dos frames antes de empezar a desvanecerse.
+    void el.offsetWidth;
     if (gen !== S.effectGen) return;
     el.style.transition = `opacity ${dur}ms linear`;
     el.style.opacity = '0';
@@ -1139,9 +1141,11 @@
         const ph = t * cycles;
         const i = Math.min(cycles, Math.floor(ph)), f = ph - i;
         const amp = strength * fade * Math.sin(f * Math.PI * 2);
-        const dx = Math.round(Math.cos(angles[i]) * amp) * ax;
-        const dy = Math.round(Math.sin(angles[i]) * amp) * ay;
-        const tr = `translate(${dx}px, ${dy}px)`;
+        // DOTween mueve los anchors de NGUI en flotantes: redondear a px
+        // enteros convertia amplitudes de 0.5 ensaltos de 0/1 px.
+        const dx = Math.cos(angles[i]) * amp * ax;
+        const dy = Math.sin(angles[i]) * amp * ay;
+        const tr = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
         targets.forEach((e) => { e.style.transform = tr; });
         if (t < 1) requestAnimationFrame(frame);
         else { clearQuake(); resolve(); }
@@ -1660,7 +1664,13 @@
         S.cg = isChild ? S.cg.concat(layers) : layers;
         S.cgNames = isChild ? [...S.cgNames, first] : [first];
         renderCG();
-        if (fadeType === 'IN') await cgFadeIn(dur);
+        // En el APK EventCGStoryCommand.Start solo pasa fadeType/duration a
+        // SetBG (EV basicos).  Los EV R18 llaman a SetR18EV, que sustituye
+        // el CG al instante y dispara el callback sin esperar: el parpadeo
+        // blanco que envuelve al <EV> en el guion es lo que oculta el cambio.
+        // Anadir un fade-in aqui retardaba el siguiente EFFECT_FLASH y hacia
+        // visible el salto de imagen fuera del flash.
+        if (fadeType === 'IN' && !/_r18$/i.test(first)) await cgFadeIn(dur);
         return false;
       }
       case 'EV_OUT': await cgFadeOut(first); return false;
