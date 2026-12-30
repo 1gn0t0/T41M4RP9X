@@ -4,7 +4,7 @@
   var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
-  window.__BUILD__ = {version: 'v13', stamp: '63f1117292a9', base: BASE,
+  window.__BUILD__ = {version: 'v13', stamp: 'adb22c357239', base: BASE,
                       browserAssets: true, urlMap: Object.keys(M).length};
   console.log('[RPGX v13] shim cargado',
     JSON.stringify(window.__BUILD__), 'href=' + location.href);
@@ -49,7 +49,13 @@
           : '__ACTOR_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
       }
       if (path === '/api/evlayers') {
-        return '__EV_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
+        // El SW reconstruye las capas NGUI del prefab EV del mismo modo que
+        // server.py::ev_manifest (base 960x720 + capas parciales).  Antes el
+        // shim sintetizaba una sola capa y el visor estiraba un sprite
+        // parcial (p.ej. 224x232) a pantalla completa.
+        return swReady
+          ? BASE + '__evlayers__/' + encodeURIComponent(p.searchParams.get('name') || '')
+          : '__EV_MANIFEST__/' + encodeURIComponent(p.searchParams.get('name') || '');
       }
       if (path === '/api/blob') {
         var kind = p.searchParams.get('kind') || '', name = p.searchParams.get('name') || '';
@@ -177,7 +183,7 @@
     // El SW se cachea agresivamente: cada visita comprobamos si hay
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
-    var swStamp = '63f1117292a9';
+    var swStamp = 'adb22c357239';
     window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
     console.log('[RPGX v13] SW check', JSON.stringify({build: swStamp,
       swReady: window.__SW_READY__,

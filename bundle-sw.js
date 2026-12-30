@@ -14212,6 +14212,8 @@
   var PRELOAD_STREAM_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__preload__/([^/?]+)");
   var MASK_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__mask__/([^/]+)/([^/?]+)");
   var ACTOR_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__actorman__/([^/?]+)");
+  var EV_LAYERS_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__evlayers__/([^/?]+)");
+  var EV_SPRITE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__evsprite__/([^/]+)/([^/?]+)");
   var SPINE_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spine__/([^/]+)/(.+)$");
   var SPINE_MANIFEST_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__spineman__/([^/?]+)");
   var STORY_RE = new RegExp("^" + SCOPE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "__storyorder__$");
@@ -14318,7 +14320,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "63f1117292a9";
+  var SW_STAMP = "adb22c357239";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14908,6 +14910,145 @@
     }
     return empty;
   }
+  var evSpriteCache = /* @__PURE__ */ new Map();
+  var evLayerCache = /* @__PURE__ */ new Map();
+  async function fetchBundleEnv(bundle) {
+    const entry = BY_NAME.get(bundle);
+    const url = GH_RAW + "/" + (entry?.folder || "Basic") + "/" + bundle;
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) return null;
+    return load(new Uint8Array(await r.arrayBuffer()));
+  }
+  async function resolveEVSprite(bundle, sprite) {
+    const key = bundle + "/" + sprite;
+    if (evSpriteCache.has(key)) return evSpriteCache.get(key);
+    await ensureIndex();
+    let png = new Response("", { status: 404 });
+    try {
+      const env = await fetchBundleEnv(bundle);
+      if (env) {
+        const asset = [...env.assets()].find((a) => a.typeName === "Sprite" && a.name === sprite);
+        if (asset) {
+          const { rgba, width, height } = await decodeActorSprite(asset, env);
+          const bytes = encodePng({ data: rgba, width, height });
+          png = new Response(
+            new Uint8Array(bytes.buffer || bytes, bytes.byteOffset || 0, bytes.byteLength),
+            { status: 200, headers: { "Content-Type": "image/png" } }
+          );
+        }
+      }
+    } catch (err2) {
+    }
+    evSpriteCache.set(key, png);
+    return png;
+  }
+  async function resolveEVLayers(name) {
+    if (evLayerCache.has(name)) return evLayerCache.get(name);
+    const empty = { available: false, name, layers: [] };
+    await ensureIndex();
+    const stem = String(name || "").replace(/_r18$/i, "");
+    const prefab = /[a-z]$/.test(stem) ? stem.replace(/[a-z]$/, "") : stem;
+    for (const bundle of candidates(name, "ev").slice(0, 8)) {
+      let env;
+      try {
+        env = await fetchBundleEnv(bundle);
+      } catch (err2) {
+        continue;
+      }
+      if (!env) continue;
+      const gos = {}, trs = {}, widgets = {}, sprites = {};
+      for (const a of env.assets()) {
+        const id = String(a.pathId);
+        try {
+          if (a.typeName === "GameObject") gos[id] = a.data;
+          else if (a.typeName === "Transform" || a.typeName === "RectTransform") trs[id] = a.data;
+          else if (a.typeName === "Sprite") {
+            const r = a.data?.rect || { width: 0, height: 0 };
+            sprites[id] = { name: a.name, w: Math.round(r.width || 0), h: Math.round(r.height || 0) };
+          } else if (a.typeName === "MonoBehaviour") {
+            const d = a.data || {}, f2 = d.fields || {};
+            if (f2.mDepth != null && f2.mSprite != null) {
+              widgets[String(pptrId(d.gameObject))] = f2;
+            }
+          }
+        } catch (err2) {
+        }
+      }
+      const tByGo = {};
+      for (const [tid, tr] of Object.entries(trs)) {
+        const g = pptrId(tr.gameObject);
+        if (g) tByGo[g] = tid;
+      }
+      const roots = Object.entries(tByGo).filter(([, tid]) => !pptrId(trs[tid].father)).map(([g]) => g);
+      const root = roots.find((g) => gos[g] && gos[g].name === prefab) || roots[0];
+      if (!root) continue;
+      const rootTr = trs[tByGo[root]];
+      const direct = [];
+      if (rootTr) {
+        for (const ch of rootTr.children || []) {
+          const ct = trs[String(ch.m_PathID)];
+          if (ct) direct.push(String(pptrId(ct.gameObject)));
+        }
+      }
+      const variant = direct.find((g) => gos[g] && gos[g].name === name) || Object.keys(gos).find((g) => gos[g] && gos[g].name === name);
+      if (!variant) continue;
+      const layers = [];
+      const collect = (goid, ax, ay) => {
+        const tr = trs[tByGo[goid]];
+        if (tr && tr.localPosition) {
+          ax += Number(tr.localPosition.x || 0);
+          ay += Number(tr.localPosition.y || 0);
+        }
+        const w = widgets[goid];
+        if (w) {
+          const sp = sprites[String(pptrId(w.mSprite))];
+          if (sp) {
+            const ww = Number(w.mWidth) || 0, wh = Number(w.mHeight) || 0;
+            const near2 = Math.abs(ww - sp.w) <= 4 && Math.abs(wh - sp.h) <= 4;
+            const lw = near2 && ww && wh ? ww : sp.w;
+            const lh = near2 && ww && wh ? wh : sp.h;
+            layers.push({
+              sprite: sp.name,
+              x: Math.round(ax * 100) / 100,
+              y: Math.round(ay * 100) / 100,
+              w: lw,
+              h: lh,
+              spriteW: sp.w,
+              spriteH: sp.h,
+              widgetW: ww,
+              widgetH: wh,
+              depth: Number(w.mDepth) || 0,
+              url: SCOPE + "__evsprite__/" + encodeURIComponent(bundle) + "/" + encodeURIComponent(sp.name)
+            });
+          }
+        }
+        if (tr) {
+          for (const ch of tr.children || []) {
+            const ct = trs[String(ch.m_PathID)];
+            if (ct) collect(String(pptrId(ct.gameObject)), ax, ay);
+          }
+        }
+      };
+      collect(variant, 0, 0);
+      if (!layers.length) continue;
+      layers.sort((p, q) => p.depth - q.depth);
+      const base = layers.filter((l) => l.depth === layers[0].depth).reduce((p, q) => q.w * q.h > p.w * p.h ? q : p);
+      const band = base.w < 1280 ? Math.max(0, Math.floor((1280 - base.w) / 2)) : 0;
+      const manifest = {
+        available: true,
+        name,
+        prefab,
+        bundle,
+        layers,
+        base: { w: base.w, h: base.h },
+        band
+      };
+      evLayerCache.set(name, manifest);
+      return manifest;
+    }
+    evLayerCache.set(name, empty);
+    return empty;
+  }
   self.addEventListener("fetch", (e) => {
     const url = e.request.url;
     const am = url.match(ACTOR_MANIFEST_RE);
@@ -14928,6 +15069,39 @@
             status: 200,
             headers: { "Content-Type": "application/json" }
           });
+        }
+      })());
+      return;
+    }
+    const elf = url.match(EV_LAYERS_RE);
+    if (elf) {
+      e.respondWith((async () => {
+        try {
+          const m2 = await resolveEVLayers(decodeURIComponent(elf[1]));
+          return new Response(JSON.stringify(m2), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        } catch (err2) {
+          return new Response(JSON.stringify({
+            available: false,
+            name: "",
+            layers: []
+          }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      })());
+      return;
+    }
+    const esf = url.match(EV_SPRITE_RE);
+    if (esf) {
+      e.respondWith((async () => {
+        try {
+          return await resolveEVSprite(decodeURIComponent(esf[1]), decodeURIComponent(esf[2]));
+        } catch (err2) {
+          return new Response("", { status: 404 });
         }
       })());
       return;
