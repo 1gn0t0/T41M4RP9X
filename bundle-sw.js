@@ -13780,6 +13780,9 @@
     if (!m) return [];
     const base = m[1] + (m[2] || "");
     const out = [base];
+    const bm = /^(.+_\d+)([b-z])(_r18|_u17|_r18b)?$/.exec(base);
+    const stripped = bm ? bm[1] + (bm[3] || "") : null;
+    if (stripped && !out.includes(stripped)) out.unshift(stripped);
     const parts = base.split("_");
     for (let i2 = 0; i2 < parts.length - 1; i2++) {
       if (/^\d/.test(parts[i2])) {
@@ -13789,10 +13792,12 @@
         break;
       }
     }
-    const vm = /^(.*?)_[1-4](_r18|_u17|_r18b)?$/.exec(base);
-    if (vm) {
-      const shared = vm[1] + (vm[2] || "");
-      if (!out.includes(shared)) out.push(shared);
+    for (const cand of out.slice()) {
+      const vm = /^(.*?)_[1-4](_r18|_u17|_r18b)?$/.exec(cand);
+      if (vm) {
+        const shared = vm[1] + (vm[2] || "");
+        if (!out.includes(shared)) out.push(shared);
+      }
     }
     return out;
   }
@@ -14320,7 +14325,7 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "294d2540666e";
+  var SW_STAMP = "de5843d97670";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
@@ -14437,25 +14442,22 @@
   var indexFetchedAt = 0;
   async function ensureIndex(force = false) {
     if (ENTRIES.length && !force && Date.now() - indexFetchedAt < INDEX_TTL) return;
-    const urls = [GH_RAW + "/bundles_index.json", SCOPE + "data/bundles.json"];
-    for (const url of urls) {
-      try {
-        const r = await fetch(url, { cache: "no-cache" });
-        if (!r.ok) continue;
-        const entries = await r.json();
-        if (!Array.isArray(entries) || !entries.length) continue;
-        buildIndex(entries);
-        if (typeof bundleEnvCache !== "undefined") {
-          bundleEnvCache.clear();
-          evLayerCache.clear();
-          evSpriteCache.clear();
-        }
-        indexFetchedAt = Date.now();
-        return;
-      } catch (e) {
+    try {
+      const r = await fetch(GH_RAW + "/bundles_index.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const entries = await r.json();
+      if (!Array.isArray(entries) || !entries.length) throw new Error("indice vacio");
+      buildIndex(entries);
+      if (typeof bundleEnvCache !== "undefined") {
+        bundleEnvCache.clear();
+        evLayerCache.clear();
+        evSpriteCache.clear();
       }
+      indexFetchedAt = Date.now();
+      return;
+    } catch (e) {
+      if (!ENTRIES.length) throw new Error("indice de bundles no disponible");
     }
-    if (!ENTRIES.length) throw new Error("indice de bundles no disponible");
   }
   async function ensureTexture2() {
     if (!ready) {
@@ -15208,8 +15210,7 @@
             headers: { "Content-Type": "application/json" }
           });
         } catch (err2) {
-          const r = await fetch(SCOPE + "data/story_order.json", { cache: "no-cache" });
-          return r.ok ? r : new Response("[]", {
+          return new Response("[]", {
             status: 200,
             headers: { "Content-Type": "application/json" }
           });
