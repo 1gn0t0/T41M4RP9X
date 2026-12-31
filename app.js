@@ -1162,7 +1162,10 @@
     // FADE IN = volver del color solido a transparente; FADE OUT = al reves.
     el.style.opacity = kind === 'IN' ? '1' : '0';
     if (dur <= 0) { el.style.opacity = kind === 'IN' ? '0' : '1'; return; }
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // Reflow forzado para fijar el color inicial en el mismo frame (como
+    // DOTween en UIEffectTextureUnit$$Fade), sin esperar 2 rAF (~32 ms)
+    // antes de arrancar el fundido.
+    void el.offsetWidth;
     if (gen !== S.effectGen) return;
     el.style.transition = `opacity ${dur}ms linear`;
     el.style.opacity = kind === 'IN' ? '0' : '1';
@@ -1552,7 +1555,11 @@
       // (p. ej. c047_s05b:244 tras un flash), haciendo que el nombre
       // desapareciera mientras el texto se reescribia desde cero.
       case 'NAME_PLATE': S.name = raw.trim(); $('namePlate').textContent = S.name; return false;
-      case 'TXT_CLEAR': S.pending = []; S.lastVoice = ''; renderMessage(); return false;
+      // Preferencia visual del usuario: el nombre desaparece junto con el
+      // texto (no se queda solo durante transiciones/animaciones).  Si la
+      // pagina siguiente repite hablante, su <NAME_PLATE> lo vuelve a mostrar
+      // en el mismo tick, casi sin parpadeo.
+      case 'TXT_CLEAR': S.pending = []; S.lastVoice = ''; S.name = ''; renderMessage(); return false;
 
       case 'BG': {
         const dur = Number(p[2]) || 0;
@@ -1712,7 +1719,7 @@
       case 'PAUSE':
         recordFrame(S.pc - 1);
         await waitAdvance();
-        S.pending = []; S.lastVoice = ''; renderMessage();
+        S.pending = []; S.lastVoice = ''; S.name = ''; renderMessage();
         return false;
 
       case 'SPINE': {
