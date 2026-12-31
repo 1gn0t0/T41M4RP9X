@@ -4,7 +4,7 @@
   var BASE = "/T41M4RP9X/";
   window.__BASE__ = BASE;
   window.__BROWSER_ASSETS__ = true;
-  window.__BUILD__ = {version: 'v13', stamp: '84e509f16b22', base: BASE,
+  window.__BUILD__ = {version: 'v13', stamp: '294d2540666e', base: BASE,
                       browserAssets: true, urlMap: Object.keys(M).length};
   console.log('[RPGX v13] shim cargado',
     JSON.stringify(window.__BUILD__), 'href=' + location.href);
@@ -189,7 +189,7 @@
     // El SW se cachea agresivamente: cada visita comprobamos si hay
     // version nueva y, si la hay, recargamos una vez para usarla.  Sin
     // esto, un despliegue nuevo sigue ejecutando el codigo viejo.
-    var swStamp = '84e509f16b22';
+    var swStamp = '294d2540666e';
     window.__SW_READY__ = sessionStorage.getItem('__swStamp') === swStamp;
     console.log('[RPGX v13] SW check', JSON.stringify({build: swStamp,
       swReady: window.__SW_READY__,

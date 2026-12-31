@@ -1545,7 +1545,13 @@
     const p = params(raw), first = (p[0] || '').trim();
 
     switch (tag) {
-      case 'NAME_PLATE': S.name = raw.trim(); renderMessage(); return false;
+      // NamePlateStoryCommand$$Start -> UIStoryPopup$$SetNamePlate solo
+      // escribe la etiqueta: NO toca el mensaje ni reinicia el typewriter.
+      // Llamar a renderMessage() aqui relanzaba typewrite(S.pending) cuando
+      // un <NAME_PLATE> llegaba con texto pendiente de la pagina anterior
+      // (p. ej. c047_s05b:244 tras un flash), haciendo que el nombre
+      // desapareciera mientras el texto se reescribia desde cero.
+      case 'NAME_PLATE': S.name = raw.trim(); $('namePlate').textContent = S.name; return false;
       case 'TXT_CLEAR': S.pending = []; S.lastVoice = ''; renderMessage(); return false;
 
       case 'BG': {
