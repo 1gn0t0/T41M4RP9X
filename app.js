@@ -737,13 +737,12 @@
 
     for (const it of items) {
       const img = document.createElement('img');
-      img.src = it.url;
       img.style.left = `${it.lx}px`;
       img.style.top = `${it.ty}px`;
       img.style.width = `${it.w}px`;
       img.style.height = `${it.h}px`;
       img.style.zIndex = String(it.depth);
-      img.onerror = () => { img.style.display = 'none'; };
+      setImageWithRetry(img, it.url);
       box.appendChild(img);
     }
   }
@@ -782,6 +781,18 @@
       box.style.zIndex = String(Math.max(2, Math.min(60, ACTOR_BASE_DEPTH + i * ACTOR_STRIDE)));
     });
     renderActorList();
+  }
+
+  // Un PNG generado por el SW puede quedar corrupto por una decodificacion
+  // puntual.  Reintentar una vez con nonce fuerza al SW a regenerarlo y
+  // evita que una franja o un color raro se quede pegado al reabrir la escena.
+  function setImageWithRetry(img, url) {
+    let retries = 0;
+    img.onerror = () => {
+      if (retries++ < 1) img.src = url + (url.includes('?') ? '&' : '?') + '_r=' + Date.now();
+      else img.style.display = 'none';
+    };
+    img.src = url;
   }
 
   function animateActor(slot, frames, ms, ease) {
@@ -957,7 +968,6 @@
       const lx = CX + (L.x || 0) - w / 2;
       const ty = CY - (L.y || 0) - h / 2;
       const img = document.createElement('img');
-      img.src = L.url;
       // Coordenadas NGUI (y hacia arriba, pivot central) -> stage 1280x720.
       img.style.left = `${round01(lx)}px`;
       img.style.top = `${round01(ty)}px`;
@@ -965,7 +975,7 @@
       img.style.height = `${h}px`;
       img.style.zIndex = String(80 + (L.depth || 0));
       if (blur && S.r18) img.className = 'blurred';
-      img.onerror = () => { img.style.display = 'none'; };
+      setImageWithRetry(img, L.url);
       el.appendChild(img);
     });
   }
@@ -2150,6 +2160,16 @@
       stopAllAudio();
       releaseScene();
     },
+    // Fuerza al SW a soltar las caches de texturas y regenerar los PNG;
+    // util si una decodificacion puntual dejo una imagen corrupta.
+    clearImageCache: () => new Promise((resolve) => {
+      const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      if (!sw) { resolve(false); return; }
+      const ch = new MessageChannel();
+      ch.port1.onmessage = () => resolve(true);
+      sw.postMessage({ __clearImageCache: 1 }, [ch.port2]);
+      setTimeout(() => resolve(true), 3000);
+    }),
   };
 
   async function init() {

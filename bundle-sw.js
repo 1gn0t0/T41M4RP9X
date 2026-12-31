@@ -14192,7 +14192,7 @@
     }
     if (!hit) return null;
     await ensureTexture2();
-    const { rgba, width, height } = await decodeImage(hit);
+    const { rgba, width, height } = checkDecoded(await decodeSerialized(hit));
     const W = 320, H = 180;
     const out = new Uint8Array(W * H * 4);
     for (let y = 0; y < H; y++) {
@@ -14325,12 +14325,27 @@
   var BY_NAME = /* @__PURE__ */ new Map();
   var INDEX = /* @__PURE__ */ new Map();
   var ready = null;
-  var SW_STAMP = "96b551ca9a0c";
+  var SW_STAMP = "300d9ffc22c4";
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("message", (e) => {
     if (e.data && e.data.__swStamp && e.ports && e.ports[0]) {
       e.ports[0].postMessage(SW_STAMP);
+    }
+    if (e.data && e.data.__clearImageCache) {
+      evSpriteCache.clear();
+      evLayerCache.clear();
+      bundleEnvCache.clear();
+      spineFiles.clear();
+      indexFetchedAt = 0;
+      ENTRIES.length = 0;
+      const done = (async () => {
+        if (self.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      })();
+      if (e.ports && e.ports[0]) done.then(() => e.ports[0].postMessage("ok"));
     }
   });
   function tokensFor(bundle) {
@@ -14465,6 +14480,20 @@
     }
     return ready;
   }
+  var PNG_HEADERS = { "Content-Type": "image/png", "Cache-Control": "no-store" };
+  var decodeChain = Promise.resolve();
+  function decodeSerialized(asset) {
+    const job = decodeChain.then(() => decodeImage(asset));
+    decodeChain = job.catch(() => {
+    });
+    return job;
+  }
+  function checkDecoded(img) {
+    if (!img || !img.width || !img.height || !img.rgba || img.rgba.length !== img.width * img.height * 4) {
+      throw new Error("decodificacion de textura invalida");
+    }
+    return img;
+  }
   var decodedTextureCache = /* @__PURE__ */ new WeakMap();
   async function decodeActorSprite(asset, env) {
     try {
@@ -14480,7 +14509,7 @@
           if (texture2) {
             let full = decodedTextureCache.get(texture2);
             if (!full) {
-              full = await decodeImage(texture2);
+              full = checkDecoded(await decodeSerialized(texture2));
               decodedTextureCache.set(texture2, full);
             }
             const left = Math.max(0, Math.round(rect.x || 0));
@@ -14498,7 +14527,7 @@
       }
     } catch (e) {
     }
-    return decodeImage(asset);
+    return checkDecoded(await decodeSerialized(asset));
   }
   async function resolve(kind, name) {
     if (kind === "voice") {
@@ -14544,14 +14573,11 @@
           });
         }
         await ensureTexture2();
-        const decoded = kind === "actor" && asset.typeName === "Sprite" ? await decodeActorSprite(asset, env) : await decodeImage(asset);
+        const decoded = kind === "actor" && asset.typeName === "Sprite" ? await decodeActorSprite(asset, env) : checkDecoded(await decodeSerialized(asset));
         const { rgba, width, height } = decoded;
         const png = encodePng({ data: rgba, width, height });
         const pngBytes = new Uint8Array(png.buffer || png, png.byteOffset || 0, png.byteLength);
-        return new Response(pngBytes, {
-          status: 200,
-          headers: { "Content-Type": "image/png" }
-        });
+        return new Response(pngBytes, { status: 200, headers: PNG_HEADERS });
       } catch (e) {
         last = e;
       }
@@ -14736,7 +14762,7 @@
           if (!tex) continue;
           try {
             await ensureTexture2();
-            const { rgba, width, height } = await decodeImage(tex);
+            const { rgba, width, height } = checkDecoded(await decodeSerialized(tex));
             const png = encodePng({ data: rgba, width, height });
             const fname = tag + "_" + page;
             const fkey = name + "/" + fname;
@@ -14836,7 +14862,7 @@
           const ta = texById[pid];
           if (ta) {
             await ensureTexture2();
-            const { rgba, width, height } = await decodeImage(ta);
+            const { rgba, width, height } = checkDecoded(await decodeSerialized(ta));
             const left = Math.max(0, Math.round(r.x || 0));
             const rh = Math.round(r.height || 0);
             const top = Math.max(0, height - Math.round(r.y || 0) - rh);
@@ -14960,10 +14986,7 @@
     const key = bundle + "/" + sprite;
     if (evSpriteCache.has(key)) {
       const cached = evSpriteCache.get(key);
-      return cached ? new Response(cached, {
-        status: 200,
-        headers: { "Content-Type": "image/png" }
-      }) : new Response("", { status: 404 });
+      return cached ? new Response(cached, { status: 200, headers: PNG_HEADERS }) : new Response("", { status: 404 });
     }
     await ensureIndex();
     let bytes = null;
@@ -14972,18 +14995,21 @@
       if (env) {
         const asset = [...env.assets()].find((a) => a.typeName === "Sprite" && a.name === sprite);
         if (asset) {
-          const { rgba, width, height } = await decodeActorSprite(asset, env);
-          const png = encodePng({ data: rgba, width, height });
+          const img = checkDecoded(await decodeActorSprite(asset, env));
+          const png = encodePng({ data: img.rgba, width: img.width, height: img.height });
           bytes = new Uint8Array(png.buffer || png, png.byteOffset || 0, png.byteLength);
         }
       }
     } catch (err2) {
+      evSpriteCache.delete(key);
+      return new Response("", { status: 503 });
+    }
+    if (!bytes) {
+      evSpriteCache.set(key, null);
+      return new Response("", { status: 404 });
     }
     evSpriteCache.set(key, bytes);
-    return bytes ? new Response(bytes, {
-      status: 200,
-      headers: { "Content-Type": "image/png" }
-    }) : new Response("", { status: 404 });
+    return new Response(bytes, { status: 200, headers: PNG_HEADERS });
   }
   async function resolveEVLayers(name) {
     if (evLayerCache.has(name)) return evLayerCache.get(name);
@@ -15226,10 +15252,7 @@
           png = await transitionMask(mk[1], mk[2]);
         } catch (err2) {
         }
-        return new Response(png || MASK_FALLBACK, {
-          status: 200,
-          headers: { "Content-Type": "image/png" }
-        });
+        return new Response(png || MASK_FALLBACK, { status: 200, headers: PNG_HEADERS });
       })());
       return;
     }
@@ -15285,7 +15308,7 @@
     let kind, name;
     try {
       kind = decodeURIComponent(m[1]);
-      name = decodeURIComponent(m[2]);
+      name = decodeURIComponent(m[2].split("?")[0]);
     } catch (err2) {
       return;
     }
